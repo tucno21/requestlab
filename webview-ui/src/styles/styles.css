@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+/*
+ * Bridge VS Code theme CSS variables into Tailwind's theme tokens.
+ * VS Code injects the `--vscode-*` custom properties into the webview document,
+ * so referencing them here makes every utility class follow the active theme
+ * (light / dark / high-contrast) automatically.
+ */
+@theme {
+  --color-bg: var(--vscode-editor-background);
+  --color-bg-secondary: var(--vscode-sideBar-background);
+  --color-bg-active: var(--vscode-list-activeSelectionBackground);
+  --color-bg-hover: var(--vscode-list-hoverBackground);
+
+  --color-fg: var(--vscode-editor-foreground);
+  --color-fg-muted: var(--vscode-descriptionForeground);
+  --color-fg-subtle: var(--vscode-disabledForeground);
+
+  --color-border: var(--vscode-panel-border);
+  --color-border-subtle: var(--vscode-editorGroup-border);
+
+  --color-accent: var(--vscode-button-background);
+  --color-accent-fg: var(--vscode-button-foreground);
+  --color-accent-hover: var(--vscode-button-hoverBackground);
+
+  --color-input-bg: var(--vscode-input-background);
+  --color-input-fg: var(--vscode-input-foreground);
+  --color-input-border: var(--vscode-input-border);
+  --color-input-placeholder: var(--vscode-input-placeholderForeground);
+
+  --color-focus: var(--vscode-focusBorder);
+  --color-list-active: var(--vscode-list-activeSelectionForeground);
+  --color-list-inactive: var(--vscode-list-inactiveSelectionBackground);
+
+  /* Floating menus / popovers use VS Code's menu colors (opaque). */
+  --color-panel: var(--vscode-menu-background);
+  --color-panel-fg: var(--vscode-menu-foreground);
+
+  /* HTTP status colors (mapped to VS Code semantic tokens where possible) */
+  --color-status-2xx: #3fb950;
+  --color-status-3xx: #d29922;
+  --color-status-4xx: #db6d28;
+  --color-status-5xx: #f85149;
+  --color-status-err: #f85149;
+
+  --font-sans: var(--vscode-font-family, "Segoe UI", system-ui, sans-serif);
+  --font-mono: var(--vscode-editor-font-family, "Cascadia Code", "Fira Code", monospace);
+  --text-sm: 13px;
+  --text-xs: 11px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  overflow: hidden;
+}
+
+/* VS Code Elements components inherit colors automatically; reset a few defaults. */
+* {
+  box-sizing: border-box;
+}
+
+/* Scrollbars styled to match VS Code */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background);
+  border-radius: 0;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--vscode-scrollbarSlider-hoverBackground);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Allotment splitter color */
+.allotment-module_splitViewView__L5R4g > .allotment-module_sashContainer__T15Bp > .allotment-module_sash__sCwwt {
+  --separator-border: var(--color-border);
+}
+
+/* Utility for truncation */
+.truncate-fade {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

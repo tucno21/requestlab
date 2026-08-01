@@ -1,0 +1,185 @@
+import { create } from 'zustand';
+import type { CollectionItem, RequestLabCollection } from '@shared/store/schema';
+import {
+  onMessage,
+  send,
+  sendRequestAndWait,
+  requestCollections
+} from '../messenger/client';
+import type { SerializedRequest, RequestResult } from '@shared/messages';
+
+interface CollectionState {
+  collections: RequestLabCollection[];
+  activeCollectionId: string | null;
+  selectedNodeId: string | null;
+  selectedRequest: SerializedRequest | null;
+  environments: Record<string, string>;
+  loading: boolean;
+  pendingRename: { collectionId: string; nodeId: string } | null;
+
+  init: () => void;
+  selectNode: (collectionId: string, nodeId: string) => void;
+  setActiveCollection: (collectionId: string) => void;
+  saveCollection: (collection: RequestLabCollection) => void;
+  persistCurrentRequest: () => void;
+  sendCurrentRequest: () => Promise<void>;
+}
+
+function findNode(items: CollectionItem[], id: string): CollectionItem | null {
+  for (const item of items) {
+    if (item.uid === id) return item;
+    if (item.type === 'folder') {
+      const found = findNode(item.items, id);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function toSerialized(item: CollectionItem): SerializedRequest {
+  if (item.type !== 'http-request' && item.type !== 'graphql-request') {
+    throw new Error('not a request');
+  }
+  const r = item.request;
+  return {
+    uid: item.uid,
+    name: item.name,
+    method: r.method,
+    url: r.url,
+    headers: (r.headers ?? []).map((h) => ({ key: h.key, value: h.value, enabled: h.enabled })),
+    params: (r.params ?? []).map((p) => ({ key: p.key, value: p.value, enabled: p.enabled })),
+    body: r.body,
+    auth: r.auth,
+    script: r.script,
+    settings: r.settings
+  };
+}
+
+export const useCollectionStore = create<CollectionState>((set, get) => ({
+  collections: [],
+  activeCollectionId: null,
+  selectedNodeId: null,
+  selectedRequest: null,
+  environments: {},
+  loading: true,
+  pendingRename: null,
+
+  init: () => {
+    onMessage((msg) => {
+      switch (msg.type) {
+        case 'collections:list':
+          set({ collections: msg.collections, loading: false });
+          break;
+        case 'node:created':
+          if (msg.startRename) {
+            set({ pendingRename: { collectionId: msg.collectionId, nodeId: msg.node.uid } });
+          }
+          requestCollections();
+          break;
+        case 'node:updated':
+        case 'node:deleted':
+        case 'collection:saved':
+          requestCollections();
+          break;
+        case 'loadRequest':
+          set({
+            activeCollectionId: msg.collectionId,
+            selectedNodeId: msg.nodeId,
+            selectedRequest: msg.request
+          });
+          break;
+        case 'environments:list':
+          set({
+            environments: Object.fromEntries(
+              msg.environments.flatMap((e) => e.variables.map((v) => [v.key, v.value]))
+            )
+          });
+          break;
+      }
+    });
+    requestCollections();
+  },
+
+  selectNode: (collectionId, nodeId) => {
+    const collection = get().collections.find((c) => c.uid === collectionId);
+    if (!collection) return;
+    const node = findNode(collection.items, nodeId);
+    if (!node || (node.type !== 'http-request' && node.type !== 'graphql-request')) return;
+    try {
+      set({
+        activeCollectionId: collectionId,
+        selectedNodeId: nodeId,
+        selectedRequest: toSerialized(node)
+      });
+    } catch {
+      /* ignore non-request nodes */
+    }
+  },
+
+  setActiveCollection: (collectionId) => set({ activeCollectionId: collectionId }),
+
+  saveCollection: (collection) => send({ type: 'saveCollection', collection }),
+
+  /** Persist the current request edits back to the host (debounced by callers). */
+  persistCurrentRequest: () => {
+    const { activeCollectionId, selectedNodeId, selectedRequest } = get();
+    if (!activeCollectionId || !selectedNodeId || !selectedRequest) return;
+    send({
+      type: 'updateNode',
+      collectionId: activeCollectionId,
+      nodeId: selectedNodeId,
+      patch: {
+        name: selectedRequest.name,
+        request: {
+          method: selectedRequest.method,
+          url: selectedRequest.url,
+          headers: selectedRequest.headers.map((h) => ({ uid: crypto.randomUUID(), key: h.key, value: h.value, enabled: h.enabled })),
+          params: selectedRequest.params.map((p) => ({ uid: crypto.randomUUID(), key: p.key, value: p.value, enabled: p.enabled })),
+          body: selectedRequest.body,
+          auth: selectedRequest.auth,
+          script: selectedRequest.script,
+          settings: selectedRequest.settings
+        }
+      }
+    });
+  },
+
+  sendCurrentRequest: async () => {
+    const { selectedRequest, environments } = get();
+    if (!selectedRequest) return;
+    const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    useResponseStore.getState().setLoading(requestId);
+    try {
+      const result = await sendRequestAndWait(requestId, selectedRequest, environments);
+      useResponseStore.getState().setResult(requestId, result);
+    } catch (err) {
+      useResponseStore.getState().setError(requestId, err instanceof Error ? err.message : String(err));
+    }
+  }
+}));
+
+/* --------------------------- response store (separate slice) --------------------------- */
+
+interface ResponseState {
+  requestId: string | null;
+  loading: boolean;
+  result: RequestResult | null;
+  error: string | null;
+  setLoading: (requestId: string) => void;
+  setResult: (requestId: string, result: RequestResult) => void;
+  setError: (requestId: string, error: string) => void;
+  clear: () => void;
+}
+
+export const useResponseStore = create<ResponseState>((set) => ({
+  requestId: null,
+  loading: false,
+  result: null,
+  error: null,
+  setLoading: (requestId) => set({ requestId, loading: true, result: null, error: null }),
+  setResult: (requestId, result) =>
+    set((s) => (s.requestId === requestId ? { loading: false, result, error: null } : s)),
+  setError: (requestId, error) =>
+    set((s) => (s.requestId === requestId ? { loading: false, result: null, error } : s)),
+  clear: () => set({ requestId: null, loading: false, result: null, error: null })
+}));
