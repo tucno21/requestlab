@@ -32,8 +32,12 @@ export function getFullAppHtml(
   let cssFile = 'index.css';
   try {
     const files = fs.readdirSync(assetsDir);
-    const js = files.find((f) => f.endsWith('.js'));
-    const css = files.find((f) => f.endsWith('.css'));
+    // Match the entry files by exact name. The build now emits many extra
+    // chunks (Monaco languages + workers); picking "the first *.js" can load
+    // a worker/language bundle as the entry, leaving the app stuck on the
+    // loading fallback.
+    const js = files.find((f) => f === 'index.js');
+    const css = files.find((f) => f === 'index.css');
     if (js) jsFile = js;
     if (css) cssFile = css;
   } catch {

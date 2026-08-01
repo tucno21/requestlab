@@ -39,6 +39,7 @@ export function ResponseViewer() {
   const bodyText = stringifyBody(result.data, contentType);
   const language = detectLanguage(contentType);
   const headerEntries = Object.entries(result.headers);
+  const tests = result.testResults;
 
   return (
     <div className="flex flex-col h-full">
@@ -49,8 +50,33 @@ export function ResponseViewer() {
         </span>
         <span className="text-fg-muted">{formatDuration(result.duration)}</span>
         <span className="text-fg-muted">{formatBytes(result.size)}</span>
+        {tests && (
+          <span className={tests.failed > 0 ? 'text-red-400' : 'text-emerald-400'}>
+            ✓ {tests.passed} ✗ {tests.failed}
+          </span>
+        )}
         <span className="text-fg-subtle ml-auto truncate-fade">{contentType}</span>
       </div>
+
+      {/* Test results */}
+      {tests && tests.results.length > 0 && (
+        <details className="border-b border-border" open={tests.failed > 0}>
+          <summary className="px-3 py-1.5 text-xs text-fg-muted cursor-pointer hover:text-fg bg-bg-secondary">
+            Tests ({tests.passed} passed, {tests.failed} failed)
+          </summary>
+          <div className="p-2 space-y-1 max-h-40 overflow-auto">
+            {tests.results.map((t, i) => (
+              <div key={i} className="flex items-center gap-2 text-xs font-mono">
+                <span className={t.passed ? 'text-emerald-400' : 'text-red-400'}>
+                  {t.passed ? '✓' : '✗'}
+                </span>
+                <span className="text-fg truncate-fade flex-1">{t.name}</span>
+                {!t.passed && t.error && <span className="text-red-400 text-[11px] truncate-fade">{t.error}</span>}
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
 
       {/* Body */}
       <div className="flex-1 overflow-auto">

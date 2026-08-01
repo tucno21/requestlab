@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { CollectionItem, RequestLabCollection } from '@shared/store/schema';
+import type { CollectionItem, Environment, KeyValue, RequestLabCollection } from '@shared/store/schema';
 import {
   onMessage,
   send,
@@ -14,6 +14,8 @@ interface CollectionState {
   selectedNodeId: string | null;
   selectedRequest: SerializedRequest | null;
   environments: Record<string, string>;
+  environmentsList: Environment[];
+  activeEnvironment: string | null;
   loading: boolean;
   pendingRename: { collectionId: string; nodeId: string } | null;
 
@@ -23,6 +25,20 @@ interface CollectionState {
   saveCollection: (collection: RequestLabCollection) => void;
   persistCurrentRequest: () => void;
   sendCurrentRequest: () => Promise<void>;
+  loadEnvironments: (collectionId: string) => void;
+  setActiveEnvironment: (collectionId: string, name: string) => void;
+  createEnvironment: (collectionId: string, name: string) => void;
+  updateEnvironment: (collectionId: string, uid: string, patch: { name?: string; variables?: KeyValue[] }) => void;
+  deleteEnvironment: (collectionId: string, uid: string) => void;
+}
+
+/** Flatten the ACTIVE environment's variables into a {{var}} → value map. */
+function activeEnvVars(list: Environment[], active: string | null): Record<string, string> {
+  const env = list.find((e) => e.name === active) ?? list[0];
+  if (!env) return {};
+  const vars: Record<string, string> = {};
+  for (const v of env.variables) if (v.enabled) vars[v.key] = v.value;
+  return vars;
 }
 
 function findNode(items: CollectionItem[], id: string): CollectionItem | null {
@@ -61,6 +77,8 @@ export const useCollectionStore = create<CollectionState>((set, get) => ({
   selectedNodeId: null,
   selectedRequest: null,
   environments: {},
+  environmentsList: [],
+  activeEnvironment: null,
   loading: true,
   pendingRename: null,
 
@@ -69,6 +87,13 @@ export const useCollectionStore = create<CollectionState>((set, get) => ({
       switch (msg.type) {
         case 'collections:list':
           set({ collections: msg.collections, loading: false });
+          break;
+        case 'environments:list':
+          set((s) => ({
+            environmentsList: msg.environments,
+            activeEnvironment: msg.active ?? null,
+            environments: activeEnvVars(msg.environments, msg.active ?? null)
+          }));
           break;
         case 'node:created':
           if (msg.startRename) {
@@ -87,13 +112,7 @@ export const useCollectionStore = create<CollectionState>((set, get) => ({
             selectedNodeId: msg.nodeId,
             selectedRequest: msg.request
           });
-          break;
-        case 'environments:list':
-          set({
-            environments: Object.fromEntries(
-              msg.environments.flatMap((e) => e.variables.map((v) => [v.key, v.value]))
-            )
-          });
+          send({ type: 'getEnvironments', collectionId: msg.collectionId });
           break;
       }
     });
@@ -117,6 +136,20 @@ export const useCollectionStore = create<CollectionState>((set, get) => ({
   },
 
   setActiveCollection: (collectionId) => set({ activeCollectionId: collectionId }),
+
+  loadEnvironments: (collectionId) => send({ type: 'getEnvironments', collectionId }),
+
+  setActiveEnvironment: (collectionId, name) => {
+    set((s) => ({ activeEnvironment: name, environments: activeEnvVars(s.environmentsList, name) }));
+    send({ type: 'setActiveEnvironment', collectionId, environmentName: name });
+  },
+
+  createEnvironment: (collectionId, name) => send({ type: 'createEnvironment', collectionId, name }),
+
+  updateEnvironment: (collectionId, uid, patch) =>
+    send({ type: 'updateEnvironment', collectionId, environmentUid: uid, name: patch.name, variables: patch.variables }),
+
+  deleteEnvironment: (collectionId, uid) => send({ type: 'deleteEnvironment', collectionId, environmentUid: uid }),
 
   saveCollection: (collection) => send({ type: 'saveCollection', collection }),
 

@@ -9,6 +9,7 @@ import {
   isFolder,
   isRequest,
   type CollectionItem,
+  type Environment,
   type FolderItem,
   type HttpRequestDef,
   type RequestLabCollection
@@ -137,9 +138,41 @@ export class CollectionStore {
     return clone;
   }
 
+  async createEnvironment(collectionId: string, name: string): Promise<Environment | null> {
+    const collection = this.collections.get(collectionId);
+    if (!collection) return null;
+    collection.environments = collection.environments ?? [];
+    const env: Environment = { uid: cryptoRandom(), name, variables: [] };
+    collection.environments.push(env);
+    await this.persist(collectionId);
+    return env;
+  }
+
+  async updateEnvironment(
+    collectionId: string,
+    environmentUid: string,
+    patch: Partial<Pick<Environment, 'name' | 'variables'>>
+  ): Promise<void> {
+    const collection = this.collections.get(collectionId);
+    const env = collection?.environments?.find((e) => e.uid === environmentUid);
+    if (!collection || !env) return;
+    Object.assign(env, patch);
+    await this.persist(collectionId);
+  }
+
+  async deleteEnvironment(collectionId: string, environmentUid: string): Promise<void> {
+    const collection = this.collections.get(collectionId);
+    if (!collection) return;
+    const env = collection.environments?.find((e) => e.uid === environmentUid);
+    collection.environments = (collection.environments ?? []).filter((e) => e.uid !== environmentUid);
+    if (env && collection.activeEnvironment === env.name) {
+      collection.activeEnvironment = collection.environments[0]?.name;
+    }
+    await this.persist(collectionId);
+  }
+
   /** Delete a collection (removes the persisted file too). */
-  async deleteCollection(collectionId: string): Promise<void> {
-    const file = this.filePaths.get(collectionId);
+  async deleteCollection(collectionId: string): Promise<void> {    const file = this.filePaths.get(collectionId);
     this.collections.delete(collectionId);
     this.filePaths.delete(collectionId);
     if (file) await fs.rm(file, { force: true });

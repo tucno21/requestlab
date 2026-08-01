@@ -11,6 +11,8 @@ import type { CollectionItem } from '../store/schema';
 import { runRequest } from '../runner/request-runner';
 import { importCollection } from '../import-export/importer';
 import { exportCollection } from '../import-export/exporter';
+import { WsManager } from '../ws/ws-manager';
+import { invokeGrpc } from '../grpc/grpc-client';
 
 /**
  * Routes incoming webview messages to the appropriate host services
@@ -24,11 +26,24 @@ import { exportCollection } from '../import-export/exporter';
  *    request to edit (`loadRequest`) and send-request results.
  */
 export class MessageRouter {
+  private readonly ws = new WsManager();
+
   constructor(
     private readonly store: CollectionStore,
     private readonly panelManager: PanelManager,
     private readonly getSidebarWebview: () => Webview | undefined
-  ) {}
+  ) {
+    this.ws.on('open', (requestId) => this.postPanel({ type: 'ws:opened', requestId }));
+    this.ws.on('message', (requestId, data, binary) =>
+      this.postPanel({ type: 'ws:message', requestId, data, direction: 'in', binary })
+    );
+    this.ws.on('close', (requestId, code, reason) =>
+      this.postPanel({ type: 'ws:closed', requestId, code, reason })
+    );
+    this.ws.on('error', (requestId, message) =>
+      this.postPanel({ type: 'ws:closed', requestId, reason: message })
+    );
+  }
 
   public async handle(message: WebviewToHostMessage): Promise<void> {
     switch (message.type) {
@@ -118,6 +133,27 @@ export class MessageRouter {
         return;
       }
 
+      case 'createEnvironment': {
+        const env = await this.store.createEnvironment(message.collectionId, message.name);
+        if (env) await this.pushEnvironments(message.collectionId);
+        return;
+      }
+
+      case 'updateEnvironment': {
+        await this.store.updateEnvironment(message.collectionId, message.environmentUid, {
+          name: message.name,
+          variables: message.variables
+        });
+        await this.pushEnvironments(message.collectionId);
+        return;
+      }
+
+      case 'deleteEnvironment': {
+        await this.store.deleteEnvironment(message.collectionId, message.environmentUid);
+        await this.pushEnvironments(message.collectionId);
+        return;
+      }
+
       case 'setActiveEnvironment': {
         const collection = this.store.get(message.collectionId);
         if (collection) {
@@ -161,11 +197,24 @@ export class MessageRouter {
       case 'ui:export':
         return this.handleExportDialog(message.collectionId);
 
-      case 'runTests':
       case 'ws:connect':
+        this.ws.connect(message.requestId, message.url, message.headers ?? {});
+        return;
+
       case 'ws:send':
+        this.ws.send(message.requestId, message.payload);
+        return;
+
       case 'ws:close':
-        // Phase 10: scripting & WebSocket transports.
+        this.ws.close(message.requestId);
+        return;
+
+      case 'grpc:invoke':
+        return this.handleGrpcInvoke(message);
+
+      case 'runTests':
+        // Scripting is handled inline during sendRequest; this message is a
+        // placeholder for future standalone test execution.
         return;
     }
   }
@@ -177,6 +226,18 @@ export class MessageRouter {
     this.postSidebar({ type: 'collections:list', collections });
   }
 
+  private async pushEnvironments(collectionId: string): Promise<void> {
+    const collection = this.store.get(collectionId);
+    if (collection) {
+      this.postPanel({
+        type: 'environments:list',
+        collectionId,
+        environments: collection.environments ?? [],
+        active: collection.activeEnvironment
+      });
+    }
+  }
+
   private async handleSendRequest(message: Extract<WebviewToHostMessage, { type: 'sendRequest' }>): Promise<void> {
     try {
       const config = vscode.workspace.getConfiguration('requestlab');
@@ -185,6 +246,17 @@ export class MessageRouter {
         timeout: config.get<number>('requestTimeout', 0),
         followRedirects: config.get<boolean>('followRedirects', true)
       });
+      // Run post-response test scripts (if any) so the panel can show results.
+      if (message.request.script?.res?.trim()) {
+        const { runResponseScript } = await import('../runner/test-runner');
+        result.testResults = await runResponseScript(message.request.script.res, {
+          statusCode: result.statusCode,
+          statusText: result.statusText,
+          headers: result.headers,
+          body: result.data,
+          duration: result.duration
+        });
+      }
       this.postPanel({ type: 'sendRequest:result', requestId: message.requestId, result, error: null });
     } catch (err) {
       this.postPanel({ type: 'sendRequest:result', requestId: message.requestId, result: null, error: errMsg(err) });
@@ -214,6 +286,21 @@ export class MessageRouter {
       this.postBoth({ type: 'export:result', path: message.targetPath, error: null });
     } catch (err) {
       this.postBoth({ type: 'export:result', path: null, error: errMsg(err) });
+    }
+  }
+
+  private async handleGrpcInvoke(message: Extract<WebviewToHostMessage, { type: 'grpc:invoke' }>): Promise<void> {
+    try {
+      const { data, duration } = await invokeGrpc({
+        endpoint: message.endpoint,
+        protoPath: message.protoPath,
+        service: message.service,
+        method: message.method,
+        message: message.message
+      });
+      this.postPanel({ type: 'grpc:result', requestId: message.requestId, data, duration, error: null });
+    } catch (err) {
+      this.postPanel({ type: 'grpc:result', requestId: message.requestId, data: null, duration: 0, error: errMsg(err) });
     }
   }
 

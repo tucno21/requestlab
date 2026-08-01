@@ -15,6 +15,7 @@ import type {
   CollectionItem,
   Environment,
   HttpRequestDef,
+  KeyValue,
   RequestLabCollection
 } from '../store/schema';
 
@@ -87,6 +88,26 @@ export interface GetEnvironmentsMsg {
   collectionId: string;
 }
 
+export interface CreateEnvironmentMsg {
+  type: 'createEnvironment';
+  collectionId: string;
+  name: string;
+}
+
+export interface UpdateEnvironmentMsg {
+  type: 'updateEnvironment';
+  collectionId: string;
+  environmentUid: string;
+  name?: string;
+  variables?: KeyValue[];
+}
+
+export interface DeleteEnvironmentMsg {
+  type: 'deleteEnvironment';
+  collectionId: string;
+  environmentUid: string;
+}
+
 export interface SetActiveEnvironmentMsg {
   type: 'setActiveEnvironment';
   collectionId: string;
@@ -114,6 +135,16 @@ export interface WsSendMsg {
 export interface WsCloseMsg {
   type: 'ws:close';
   requestId: string;
+}
+
+export interface GrpcInvokeMsg {
+  type: 'grpc:invoke';
+  requestId: string;
+  endpoint: string;
+  protoPath: string;
+  service: string;
+  method: string;
+  message: string;
 }
 
 export interface OpenExternalMsg {
@@ -184,11 +215,15 @@ export type WebviewToHostMessage =
   | ImportCollectionMsg
   | ExportCollectionMsg
   | GetEnvironmentsMsg
+  | CreateEnvironmentMsg
+  | UpdateEnvironmentMsg
+  | DeleteEnvironmentMsg
   | SetActiveEnvironmentMsg
   | RunTestsMsg
   | WsConnectMsg
   | WsSendMsg
   | WsCloseMsg
+  | GrpcInvokeMsg
   | OpenExternalMsg
   | UiNewCollectionMsg
   | UiOpenRequestMsg
@@ -295,6 +330,14 @@ export interface WsOpenedMsg {
   requestId: string;
 }
 
+export interface GrpcResultMsg {
+  type: 'grpc:result';
+  requestId: string;
+  data: unknown;
+  duration: number;
+  error: string | null;
+}
+
 export type HostToWebviewMessage =
   | CollectionsListMsg
   | SendRequestResultMsg
@@ -309,7 +352,8 @@ export type HostToWebviewMessage =
   | ThemeChangedMsg
   | WsMessageMsg
   | WsClosedMsg
-  | WsOpenedMsg;
+  | WsOpenedMsg
+  | GrpcResultMsg;
 
 /* ============================ Shared payloads ============================ */
 
@@ -339,6 +383,13 @@ export interface RequestResult {
   size: number;
   duration: number;
   timeline?: TimelineEntry[];
+  testResults?: TestSummary;
+}
+
+export interface TestSummary {
+  passed: number;
+  failed: number;
+  results: Array<{ name: string; passed: boolean; error?: string }>;
 }
 
 export interface TimelineEntry {

@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { useCollectionStore } from '../stores/collection-store';
 import { HTTP_METHODS, methodColor } from './common';
+import { MonacoEditor } from './MonacoEditor';
+import { EnvironmentManager } from './EnvironmentManager';
+import { WebSocketTab } from './WebSocketTab';
+import { GrpcTab } from './GrpcTab';
 import type { SerializedRequest } from '@shared/messages';
 import type { RequestBody } from '@shared/store/schema';
 
-type Tab = 'params' | 'headers' | 'body' | 'auth' | 'tests';
+type Tab = 'params' | 'headers' | 'body' | 'auth' | 'tests' | 'ws' | 'grpc';
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'params', label: 'Params' },
   { id: 'headers', label: 'Headers' },
   { id: 'body', label: 'Body' },
   { id: 'auth', label: 'Auth' },
-  { id: 'tests', label: 'Tests' }
+  { id: 'tests', label: 'Tests' },
+  { id: 'ws', label: 'WebSocket' },
+  { id: 'grpc', label: 'gRPC' }
 ];
 
 const BODY_MODES: Array<{ id: RequestBody['mode']; label: string }> = [
@@ -133,39 +139,38 @@ function BodyEditor({ body, onChange }: { body: RequestBody; onChange: (b: Reque
       )}
 
       {mode === 'json' && (
-        <textarea
+        <MonacoEditor
+          language="json"
+          height={220}
           value={body.json ?? ''}
-          onChange={(e) => onChange({ ...body, mode: 'json', json: e.target.value })}
-          placeholder='{ "hello": "world" }'
-          spellCheck={false}
-          className="w-full h-40 bg-input-bg border border-input-border rounded-sm px-2 py-1 font-mono text-xs outline-none focus:border-focus placeholder:text-input-placeholder resize-y"
+          onChange={(v) => onChange({ ...body, mode: 'json', json: v })}
         />
       )}
 
       {mode === 'text' && (
-        <textarea
+        <MonacoEditor
+          language="plaintext"
+          height={220}
           value={body.text ?? ''}
-          onChange={(e) => onChange({ ...body, mode: 'text', text: e.target.value })}
-          spellCheck={false}
-          className="w-full h-40 bg-input-bg border border-input-border rounded-sm px-2 py-1 font-mono text-xs outline-none focus:border-focus resize-y"
+          onChange={(v) => onChange({ ...body, mode: 'text', text: v })}
         />
       )}
 
       {mode === 'xml' && (
-        <textarea
+        <MonacoEditor
+          language="xml"
+          height={220}
           value={body.xml ?? ''}
-          onChange={(e) => onChange({ ...body, mode: 'xml', xml: e.target.value })}
-          spellCheck={false}
-          className="w-full h-40 bg-input-bg border border-input-border rounded-sm px-2 py-1 font-mono text-xs outline-none focus:border-focus resize-y"
+          onChange={(v) => onChange({ ...body, mode: 'xml', xml: v })}
         />
       )}
 
       {mode === 'raw' && (
-        <textarea
+        <MonacoEditor
+          language="plaintext"
+          height={220}
           value={body.raw ?? ''}
-          onChange={(e) => onChange({ ...body, mode: 'raw', raw: e.target.value })}
-          spellCheck={false}
-          className="w-full h-40 bg-input-bg border border-input-border rounded-sm px-2 py-1 font-mono text-xs outline-none focus:border-focus resize-y"
+          onChange={(v) => onChange({ ...body, mode: 'raw', raw: v })}
         />
       )}
     </div>
@@ -272,10 +277,161 @@ function AuthEditor({ request, onChange }: { request: SerializedRequest; onChang
         </>
       )}
 
-      {(mode === 'awsv4' || mode === 'oauth1' || mode === 'oauth2') && (
-        <p className="text-xs text-fg-muted">
-          {mode === 'awsv4' ? 'AWS Signature v4' : mode === 'oauth1' ? 'OAuth 1.0' : 'OAuth 2.0'} — full editor coming soon.
-        </p>
+      {mode === 'awsv4' && (
+        <>
+          {text('Access Key ID', auth.awsv4?.accessKeyId ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: {
+                mode,
+                awsv4: { ...auth.awsv4, accessKeyId: v } as NonNullable<typeof auth.awsv4>
+              }
+            }))}
+          {text('Secret Access Key', auth.awsv4?.secretAccessKey ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: {
+                mode,
+                awsv4: { ...auth.awsv4, secretAccessKey: v } as NonNullable<typeof auth.awsv4>
+              }
+            }))}
+          {text('Region', auth.awsv4?.region ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: {
+                mode,
+                awsv4: { ...auth.awsv4, region: v } as NonNullable<typeof auth.awsv4>
+              }
+            }))}
+          {text('Service', auth.awsv4?.service ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: {
+                mode,
+                awsv4: { ...auth.awsv4, service: v } as NonNullable<typeof auth.awsv4>
+              }
+            }))}
+          {text('Session Token (optional)', auth.awsv4?.sessionToken ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: {
+                mode,
+                awsv4: { ...auth.awsv4, sessionToken: v } as NonNullable<typeof auth.awsv4>
+              }
+            }))}
+        </>
+      )}
+
+      {mode === 'oauth1' && (
+        <>
+          <label className="block">
+            <span className="text-[11px] text-fg-muted">Signature method</span>
+            <select
+              value={auth.oauth1?.signatureMethod ?? 'HMAC-SHA1'}
+              onChange={(e) =>
+                onChange({
+                  ...request,
+                  auth: {
+                    mode,
+                    oauth1: { ...auth.oauth1, signatureMethod: e.target.value } as NonNullable<typeof auth.oauth1>
+                  }
+                })
+              }
+              className="w-full bg-input-bg border border-input-border rounded-sm px-2 py-1 text-xs outline-none focus:border-focus mt-0.5"
+            >
+              <option value="HMAC-SHA1">HMAC-SHA1</option>
+              <option value="HMAC-SHA256">HMAC-SHA256</option>
+              <option value="PLAINTEXT">PLAINTEXT</option>
+              <option value="RSA-SHA1">RSA-SHA1</option>
+            </select>
+          </label>
+          {text('Consumer Key', auth.oauth1?.consumerKey ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth1: { ...auth.oauth1, consumerKey: v } as NonNullable<typeof auth.oauth1> }
+            }))}
+          {text('Consumer Secret', auth.oauth1?.consumerSecret ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth1: { ...auth.oauth1, consumerSecret: v } as NonNullable<typeof auth.oauth1> }
+            }))}
+          {text('Access Token', auth.oauth1?.accessToken ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth1: { ...auth.oauth1, accessToken: v } as NonNullable<typeof auth.oauth1> }
+            }))}
+          {text('Token Secret', auth.oauth1?.tokenSecret ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth1: { ...auth.oauth1, tokenSecret: v } as NonNullable<typeof auth.oauth1> }
+            }))}
+        </>
+      )}
+
+      {mode === 'oauth2' && (
+        <>
+          <label className="block">
+            <span className="text-[11px] text-fg-muted">Grant type</span>
+            <select
+              value={auth.oauth2?.grantType ?? 'client_credentials'}
+              onChange={(e) =>
+                onChange({
+                  ...request,
+                  auth: {
+                    mode,
+                    oauth2: { ...auth.oauth2, grantType: e.target.value } as NonNullable<typeof auth.oauth2>
+                  }
+                })
+              }
+              className="w-full bg-input-bg border border-input-border rounded-sm px-2 py-1 text-xs outline-none focus:border-focus mt-0.5"
+            >
+              <option value="client_credentials">Client credentials</option>
+              <option value="authorization_code">Authorization code</option>
+              <option value="password">Password</option>
+              <option value="implicit">Implicit</option>
+            </select>
+          </label>
+          {text('Authorization URL', auth.oauth2?.authorizationUrl ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, authorizationUrl: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+          {text('Access Token URL', auth.oauth2?.accessTokenUrl ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, accessTokenUrl: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+          {text('Client ID', auth.oauth2?.clientId ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, clientId: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+          {text('Client Secret', auth.oauth2?.clientSecret ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, clientSecret: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+          {text('Scope', auth.oauth2?.scope ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, scope: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+          {text('Username (password grant)', auth.oauth2?.username ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, username: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+          {text('Password (password grant)', auth.oauth2?.password ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, password: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+          {text('Access Token (manual)', auth.oauth2?.accessToken ?? '', (v) =>
+            onChange({
+              ...request,
+              auth: { mode, oauth2: { ...auth.oauth2, accessToken: v } as NonNullable<typeof auth.oauth2> }
+            }))}
+        </>
       )}
     </div>
   );
@@ -286,10 +442,15 @@ export function RequestEditor() {
   const selectedRequest = useCollectionStore((s) => s.selectedRequest);
   const sendCurrentRequest = useCollectionStore((s) => s.sendCurrentRequest);
   const persist = useCollectionStore((s) => s.persistCurrentRequest);
+  const activeCollectionId = useCollectionStore((s) => s.activeCollectionId);
+  const environmentsList = useCollectionStore((s) => s.environmentsList);
+  const activeEnvironment = useCollectionStore((s) => s.activeEnvironment);
+  const setActiveEnvironment = useCollectionStore((s) => s.setActiveEnvironment);
 
   const [draft, setDraft] = useState<SerializedRequest | null>(selectedRequest);
   const [tab, setTab] = useState<Tab>('params');
   const [saving, setSaving] = useState(false);
+  const [showEnv, setShowEnv] = useState(false);
   const saveTimer = useRef<number | undefined>(undefined);
 
   // Re-sync draft when the selected request changes.
@@ -337,6 +498,18 @@ export function RequestEditor() {
 
   return (
     <div className="flex flex-col h-full">
+      {/* Request name */}
+      <div className="flex items-center gap-2 px-2 pt-2">
+        <span className="text-[11px] text-fg-muted uppercase tracking-wide">Name</span>
+        <input
+          type="text"
+          value={draft.name ?? ''}
+          onChange={(e) => update({ name: e.target.value })}
+          placeholder="Request name"
+          className={`${input} flex-1 text-xs`}
+          spellCheck={false}
+        />
+      </div>
       {/* URL bar */}
       <div className="flex items-center gap-2 p-2 border-b border-border">
         <select
@@ -361,6 +534,27 @@ export function RequestEditor() {
         <span className={`text-[11px] ${saving ? 'text-fg-muted' : 'text-accent'}`}>
           {saving ? 'saving…' : 'saved'}
         </span>
+        <select
+          value={activeEnvironment ?? ''}
+          onChange={(e) => activeCollectionId && setActiveEnvironment(activeCollectionId, e.target.value)}
+          title="Active environment"
+          className={`${input} text-xs max-w-[130px]`}
+        >
+          <option value="">No environment</option>
+          {environmentsList.map((e) => (
+            <option key={e.uid} value={e.name}>
+              {e.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setShowEnv(true)}
+          title="Manage environments"
+          className="bg-bg-secondary hover:bg-bg-hover text-fg border border-border rounded-sm px-2 py-1 text-xs"
+        >
+          ⚙
+        </button>
         <button
           type="button"
           onClick={saveNow}
@@ -419,10 +613,32 @@ export function RequestEditor() {
 
         {tab === 'auth' && <AuthEditor request={draft} onChange={update} />}
 
+        {tab === 'ws' && <WebSocketTab />}
+
+        {tab === 'grpc' && <GrpcTab />}
+
         {tab === 'tests' && (
-          <p className="text-xs text-fg-muted">Test scripts arrive in a later phase.</p>
+          <div className="space-y-2">
+            <div className="text-[11px] text-fg-muted">
+              Test script (runs after the response; exposes{' '}
+              <code className="font-mono">test(name, fn)</code>,{' '}
+              <code className="font-mono">expect(…)</code>, <code className="font-mono">response</code>)
+            </div>
+            <MonacoEditor
+              language="javascript"
+              height={220}
+              value={draft.script?.res ?? ''}
+              onChange={(v) =>
+                update({
+                  script: { req: draft.script?.req ?? '', res: v }
+                })
+              }
+            />
+          </div>
         )}
       </div>
+
+      {showEnv && <EnvironmentManager onClose={() => setShowEnv(false)} />}
     </div>
   );
 }
