@@ -1,8 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useCollectionStore } from '../stores/collection-store';
-import { HTTP_METHODS, methodColor } from './common';
+import { useState } from 'react';
 import { MonacoEditor } from './MonacoEditor';
-import { EnvironmentManager } from './EnvironmentManager';
 import { WebSocketTab } from './WebSocketTab';
 import { GrpcTab } from './GrpcTab';
 import type { SerializedRequest } from '@shared/messages';
@@ -437,149 +434,38 @@ function AuthEditor({ request, onChange }: { request: SerializedRequest; onChang
   );
 }
 
-/** Local mutable copy of the selected request, edited in the UI, auto-saved. */
-export function RequestEditor() {
-  const selectedRequest = useCollectionStore((s) => s.selectedRequest);
-  const sendCurrentRequest = useCollectionStore((s) => s.sendCurrentRequest);
-  const persist = useCollectionStore((s) => s.persistCurrentRequest);
-  const activeCollectionId = useCollectionStore((s) => s.activeCollectionId);
-  const environmentsList = useCollectionStore((s) => s.environmentsList);
-  const activeEnvironment = useCollectionStore((s) => s.activeEnvironment);
-  const setActiveEnvironment = useCollectionStore((s) => s.setActiveEnvironment);
-
-  const [draft, setDraft] = useState<SerializedRequest | null>(selectedRequest);
+/**
+ * Left-hand panel of the workspace: request tab strip + the tab content
+ * (Params, Headers, Body, Auth, Tests, WebSocket, gRPC). The URL bar / name /
+ * Send live in the full-width header (RequestHeader), not here.
+ */
+export function RequestEditor({
+  draft,
+  update
+}: {
+  draft: SerializedRequest | null;
+  update: (patch: Partial<SerializedRequest>) => void;
+}) {
   const [tab, setTab] = useState<Tab>('params');
-  const [saving, setSaving] = useState(false);
-  const [showEnv, setShowEnv] = useState(false);
-  const saveTimer = useRef<number | undefined>(undefined);
-
-  // Re-sync draft when the selected request changes.
-  if (selectedRequest && draft?.uid !== selectedRequest.uid) {
-    setDraft(selectedRequest);
-    setTab('params');
-  }
-
-  useEffect(() => () => window.clearTimeout(saveTimer.current), []);
 
   if (!draft) {
     return (
-      <div className="flex-1 flex items-center justify-center text-fg-muted text-sm">
+      <div className="h-full flex items-center justify-center text-fg-muted text-sm px-4 text-center">
         Select a request from the sidebar, or create a new one.
       </div>
     );
   }
 
-  const update = (patch: Partial<SerializedRequest>) => {
-    const next = { ...draft, ...patch };
-    setDraft(next);
-    // Keep the store in sync so Send uses the latest, and auto-save (debounced).
-    useCollectionStore.setState({ selectedRequest: next });
-    setSaving(true);
-    window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      persist();
-      setSaving(false);
-    }, 500);
-  };
-
-  const saveNow = () => {
-    useCollectionStore.setState({ selectedRequest: draft });
-    persist();
-    setSaving(false);
-  };
-
-  const send = () => {
-    useCollectionStore.setState({ selectedRequest: draft });
-    persist();
-    void sendCurrentRequest();
-  };
-
-  const input = 'bg-input-bg text-input-fg border border-input-border rounded-sm px-2 py-1 font-mono outline-none focus:border-focus placeholder:text-input-placeholder';
-
   return (
-    <div className="flex flex-col h-full">
-      {/* Request name */}
-      <div className="flex items-center gap-2 px-2 pt-2">
-        <span className="text-[11px] text-fg-muted uppercase tracking-wide">Name</span>
-        <input
-          type="text"
-          value={draft.name ?? ''}
-          onChange={(e) => update({ name: e.target.value })}
-          placeholder="Request name"
-          className={`${input} flex-1 text-xs`}
-          spellCheck={false}
-        />
-      </div>
-      {/* URL bar */}
-      <div className="flex items-center gap-2 p-2 border-b border-border">
-        <select
-          value={draft.method}
-          onChange={(e) => update({ method: e.target.value })}
-          className={`${input} text-xs font-semibold ${methodColor(draft.method)}`}
-        >
-          {HTTP_METHODS.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-        <input
-          type="text"
-          value={draft.url}
-          onChange={(e) => update({ url: e.target.value })}
-          placeholder="https://api.example.com/users"
-          className={`${input} flex-1 text-[13px]`}
-          spellCheck={false}
-        />
-        <span className={`text-[11px] ${saving ? 'text-fg-muted' : 'text-accent'}`}>
-          {saving ? 'saving…' : 'saved'}
-        </span>
-        <select
-          value={activeEnvironment ?? ''}
-          onChange={(e) => activeCollectionId && setActiveEnvironment(activeCollectionId, e.target.value)}
-          title="Active environment"
-          className={`${input} text-xs max-w-[130px]`}
-        >
-          <option value="">No environment</option>
-          {environmentsList.map((e) => (
-            <option key={e.uid} value={e.name}>
-              {e.name}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => setShowEnv(true)}
-          title="Manage environments"
-          className="bg-bg-secondary hover:bg-bg-hover text-fg border border-border rounded-sm px-2 py-1 text-xs"
-        >
-          ⚙
-        </button>
-        <button
-          type="button"
-          onClick={saveNow}
-          title="Save changes"
-          className="bg-bg-secondary hover:bg-bg-hover text-fg border border-border rounded-sm px-3 py-1 text-xs"
-        >
-          Save
-        </button>
-        <button
-          type="button"
-          onClick={send}
-          className="bg-accent hover:bg-accent-hover text-accent-fg rounded-sm px-4 py-1 text-xs font-semibold"
-        >
-          Send
-        </button>
-      </div>
-
+    <div className="flex flex-col h-full min-h-0">
       {/* Tabs */}
-      <div className="flex border-b border-border bg-bg-secondary">
+      <div className="flex border-b border-border bg-bg-secondary shrink-0 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs border-r border-border ${
+            className={`px-3 py-1.5 text-xs border-r border-border whitespace-nowrap ${
               tab === t.id ? 'text-list-active bg-bg-active' : 'text-fg-muted hover:text-fg'
             }`}
           >
@@ -588,7 +474,7 @@ export function RequestEditor() {
         ))}
       </div>
 
-      <div className="flex-1 overflow-auto p-3">
+      <div className="flex-1 overflow-auto p-3 min-h-0">
         {tab === 'params' && (
           <div className="space-y-2">
             <div className="text-[11px] text-fg-muted">Query params ({draft.params.length})</div>
@@ -637,8 +523,6 @@ export function RequestEditor() {
           </div>
         )}
       </div>
-
-      {showEnv && <EnvironmentManager onClose={() => setShowEnv(false)} />}
     </div>
   );
 }

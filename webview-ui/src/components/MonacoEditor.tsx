@@ -30,12 +30,14 @@ export function MonacoEditor({
   value,
   language = 'plaintext',
   onChange,
-  height = 200
+  height = 200,
+  readOnly = false
 }: {
   value: string;
   language?: string;
   onChange: (value: string) => void;
-  height?: number;
+  height?: number | string;
+  readOnly?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
@@ -67,6 +69,7 @@ export function MonacoEditor({
       language,
       theme: 'requestlab',
       automaticLayout: true,
+      readOnly,
       minimap: { enabled: false },
       fontSize: 12,
       lineNumbers: 'on',
