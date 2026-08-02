@@ -109,14 +109,14 @@ export function ResponseViewer() {
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Tabs */}
-      <div className="flex items-center gap-1 px-2 border-b border-border bg-bg-secondary shrink-0 overflow-x-auto">
+      <div className="flex border-b border-border bg-bg-secondary shrink-0 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs border-b-2 -mb-px whitespace-nowrap transition-colors ${
-              tab === t.id ? 'border-accent text-list-active' : 'border-transparent text-fg-muted hover:text-fg'
+            className={`px-3 py-1.5 text-xs border-r border-border whitespace-nowrap ${
+              tab === t.id ? 'text-list-active bg-bg-active' : 'text-fg-muted hover:text-fg'
             }`}
           >
             {t.label}
