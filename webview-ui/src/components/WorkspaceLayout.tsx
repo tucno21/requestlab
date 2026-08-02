@@ -89,7 +89,7 @@ export function WorkspaceLayout() {
       <RequestHeader {...draftState} onManageEnv={() => draftState.setShowEnv(true)} />
 
       <div className="flex-1 min-h-0">
-        <Allotment defaultSizes={[62, 38]}>
+        <Allotment defaultSizes={[56, 44]}>
           <Allotment.Pane minSize={340}>
             <div className="h-full overflow-hidden border-r border-border">
               <RequestEditor

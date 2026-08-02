@@ -2,14 +2,77 @@ import { useState } from 'react';
 import { useCollectionStore, useResponseStore } from '../stores/collection-store';
 import { formatBytes, formatDuration, statusColorClass, stringifyBody, detectLanguage, methodColor } from './common';
 import { MonacoEditor } from './MonacoEditor';
-import type { SerializedRequest } from '@shared/messages';
+import type { SerializedRequest, ResponseTimings } from '@shared/messages';
 
-type ResponseTab = 'response' | 'headers';
+type ResponseTab = 'response' | 'headers' | 'cookies' | 'timeline' | 'raw';
+
+const TABS: Array<{ id: ResponseTab; label: string }> = [
+  { id: 'response', label: 'Response' },
+  { id: 'headers', label: 'Headers' },
+  { id: 'cookies', label: 'Cookies' },
+  { id: 'timeline', label: 'Timeline' },
+  { id: 'raw', label: 'Raw' }
+];
+
+interface Cookie {
+  name: string;
+  value: string;
+  domain?: string;
+  path?: string;
+  expires?: string;
+  maxAge?: string;
+  httpOnly?: boolean;
+  secure?: boolean;
+  sameSite?: string;
+}
+
+/** Pull the `Set-Cookie` values (Node keeps them as an array; string as fallback). */
+function extractSetCookie(headers: Record<string, unknown>): string[] {
+  const raw = headers['set-cookie'] ?? headers['Set-Cookie'];
+  if (!raw) return [];
+  return (Array.isArray(raw) ? raw : [raw]).map(String);
+}
+
+function parseCookie(str: string): Cookie | null {
+  const parts = str.split(';');
+  const first = parts.shift()?.trim();
+  if (!first) return null;
+  const eq = first.indexOf('=');
+  if (eq < 0) return null;
+  const cookie: Cookie = { name: first.slice(0, eq).trim(), value: first.slice(eq + 1).trim() };
+  for (const p of parts) {
+    const sep = p.trim().indexOf('=');
+    const key = (sep < 0 ? p.trim() : p.slice(0, sep).trim()).toLowerCase();
+    const val = sep < 0 ? '' : p.slice(sep + 1).trim();
+    switch (key) {
+      case 'domain': cookie.domain = val; break;
+      case 'path': cookie.path = val; break;
+      case 'expires': cookie.expires = val; break;
+      case 'max-age': cookie.maxAge = val; break;
+      case 'samesite': cookie.sameSite = val; break;
+      case 'httponly': cookie.httpOnly = true; break;
+      case 'secure': cookie.secure = true; break;
+    }
+  }
+  return cookie;
+}
+
+function parseCookies(headers: Record<string, unknown>): Cookie[] {
+  return extractSetCookie(headers).map(parseCookie).filter((c): c is Cookie => c !== null);
+}
+
+const TIMELINE_PHASES: Array<{ key: keyof ResponseTimings; label: string }> = [
+  { key: 'dns', label: 'DNS lookup' },
+  { key: 'connect', label: 'Connecting' },
+  { key: 'ssl', label: 'TLS handshake' },
+  { key: 'send', label: 'Sending request' },
+  { key: 'wait', label: 'Waiting (TTFB)' },
+  { key: 'download', label: 'Downloading' }
+];
 
 /**
- * Right-hand response panel (Thunder Client / Bruno style). Always visible:
+ * Right-hand response panel (Postman / Bruno / Insomnia style). Always visible;
  * an empty, ready-to-receive state is shown before any request is sent.
- * Two tabs switch between the response body and the response headers.
  */
 export function ResponseViewer() {
   const [tab, setTab] = useState<ResponseTab>('response');
@@ -20,35 +83,51 @@ export function ResponseViewer() {
   const request = useCollectionStore((s) => s.selectedRequest);
 
   const headerEntries = result ? Object.entries(result.headers) : [];
+  const cookies = result ? parseCookies(result.headers) : [];
+  const timings = result?.timings;
   const tests = result?.testResults;
   const contentType = result ? String(result.headers['content-type'] ?? result.headers['Content-Type'] ?? '') : '';
   const bodyText = result ? stringifyBody(result.data, contentType) : '';
-  const language = result ? detectLanguage(contentType) : 'plaintext';
+  const bodyLanguage = result ? detectLanguage(contentType) : 'plaintext';
+  const raw = result?.raw ?? '';
 
-  const copyBody = () => {
-    if (result && navigator.clipboard) void navigator.clipboard.writeText(bodyText);
+  const copyActiveTab = () => {
+    if (!result) return;
+    const text =
+      tab === 'headers'
+        ? headerEntries.map(([k, v]) => `${k}: ${String(v)}`).join('\n')
+        : tab === 'cookies'
+          ? cookies.map((c) => `${c.name}=${c.value}`).join('\n')
+          : tab === 'timeline'
+            ? TIMELINE_PHASES.map((p) => `${p.label}: ${timings?.[p.key] != null ? `${timings[p.key]} ms` : '—'}`).join('\n')
+            : tab === 'raw'
+              ? raw
+              : bodyText;
+    if (navigator.clipboard) void navigator.clipboard.writeText(text);
   };
 
   return (
     <div className="flex flex-col h-full min-h-0">
       {/* Tabs */}
-      <div className="flex items-center gap-1 px-2 border-b border-border bg-bg-secondary shrink-0">
-        {(['response', 'headers'] as const).map((t) => (
+      <div className="flex items-center gap-1 px-2 border-b border-border bg-bg-secondary shrink-0 overflow-x-auto">
+        {TABS.map((t) => (
           <button
-            key={t}
+            key={t.id}
             type="button"
-            onClick={() => setTab(t)}
-            className={`px-3 py-1.5 text-xs border-b-2 -mb-px transition-colors ${
-              tab === t ? 'border-accent text-list-active' : 'border-transparent text-fg-muted hover:text-fg'
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-1.5 text-xs border-b-2 -mb-px whitespace-nowrap transition-colors ${
+              tab === t.id ? 'border-accent text-list-active' : 'border-transparent text-fg-muted hover:text-fg'
             }`}
           >
-            {t === 'response' ? 'Response' : 'Headers'}
-            {t === 'headers' && result && (
+            {t.label}
+            {t.id === 'headers' && result && headerEntries.length > 0 && (
               <span className="ml-1.5 text-[10px] text-fg-subtle">{headerEntries.length}</span>
+            )}
+            {t.id === 'cookies' && result && cookies.length > 0 && (
+              <span className="ml-1.5 text-[10px] text-fg-subtle">{cookies.length}</span>
             )}
           </button>
         ))}
-        <span className="ml-auto pr-2 text-[10px] text-fg-subtle uppercase tracking-wide">Response</span>
       </div>
 
       {/* Status / context bar */}
@@ -58,19 +137,22 @@ export function ResponseViewer() {
             <span className={`font-mono font-bold text-xs ${statusColorClass(result.statusCode)}`}>
               {result.statusCode} {result.statusText}
             </span>
-            <span className="text-fg-muted text-xs">{formatDuration(result.duration)}</span>
-            <span className="text-fg-muted text-xs">{formatBytes(result.size)}</span>
+            <span className="text-fg-muted text-xs whitespace-nowrap">{formatDuration(result.duration)}</span>
+            <span className="text-fg-muted text-xs whitespace-nowrap">{formatBytes(result.size)}</span>
             {tests && (
-              <span className={`text-xs ${tests.failed > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
+              <span className={`text-xs whitespace-nowrap ${tests.failed > 0 ? 'text-red-400' : 'text-emerald-400'}`}>
                 ✓ {tests.passed} ✗ {tests.failed}
               </span>
             )}
-            <span className="text-fg-subtle text-[11px] ml-auto truncate-fade">{contentType || 'no content-type'}</span>
+            <div className="flex-1 min-w-0" />
+            <span className="text-fg-subtle text-[11px] truncate-fade shrink-0 max-w-[160px]">
+              {contentType || 'no content-type'}
+            </span>
             <button
               type="button"
-              onClick={copyBody}
-              title="Copy response body"
-              className="text-xs text-fg-muted hover:text-fg border border-border rounded-sm px-2 py-0.5"
+              onClick={copyActiveTab}
+              title={`Copy ${TABS.find((t) => t.id === tab)?.label ?? ''} content`}
+              className="text-xs text-fg-muted hover:text-fg border border-border rounded-sm px-2 py-1 shrink-0"
             >
               Copy
             </button>
@@ -89,7 +171,7 @@ export function ResponseViewer() {
 
       {/* Content */}
       <div className="flex-1 min-h-0 overflow-hidden">
-        {tab === 'response' ? (
+        {!result ? (
           loading ? (
             <div className="h-full flex items-center justify-center text-fg-muted text-sm">
               <span className="animate-pulse">Sending request…</span>
@@ -102,63 +184,168 @@ export function ResponseViewer() {
                 Clear
               </button>
             </div>
-          ) : result ? (
-            <>
-              {tests && tests.results.length > 0 && (
-                <div className="border-b border-border shrink-0">
-                  <details open={tests.failed > 0}>
-                    <summary className="px-3 py-1.5 text-xs text-fg-muted cursor-pointer hover:text-fg bg-bg-secondary">
-                      Tests ({tests.passed} passed, {tests.failed} failed)
-                    </summary>
-                    <div className="p-2 space-y-1 max-h-40 overflow-auto">
-                      {tests.results.map((t, i) => (
-                        <div key={i} className="flex items-center gap-2 text-xs font-mono">
-                          <span className={t.passed ? 'text-emerald-400' : 'text-red-400'}>
-                            {t.passed ? '✓' : '✗'}
-                          </span>
-                          <span className="text-fg truncate-fade flex-1">{t.name}</span>
-                          {!t.passed && t.error && <span className="text-red-400 text-[11px] truncate-fade">{t.error}</span>}
-                        </div>
-                      ))}
-                    </div>
-                  </details>
-                </div>
-              )}
-              <div className="h-full min-h-0">
-                <MonacoEditor language={language} value={bodyText} onChange={() => {}} height="100%" readOnly />
-              </div>
-            </>
           ) : (
             <EmptyResponse request={request} />
           )
-        ) : (
-          <div className="h-full overflow-auto p-3">
-            {headerEntries.length > 0 ? (
-              <div className="font-mono text-xs">
-                {headerEntries.map(([k, v]) => (
-                  <div key={k} className="flex gap-3 py-1.5 border-b border-border-subtle last:border-b-0">
-                    <span className="text-fg-muted min-w-[200px] shrink-0 break-all">{k}</span>
-                    <span className="text-fg break-all">{String(v)}</span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="h-full flex items-center justify-center text-fg-muted text-xs">
-                {result ? 'No headers in the response.' : 'Send a request to see its response headers.'}
-              </div>
-            )}
+        ) : tab === 'response' ? (
+          <ResponseBody language={bodyLanguage} bodyText={bodyText} tests={tests} />
+        ) : tab === 'headers' ? (
+          headerEntries.length > 0 ? (
+            <HeadersList entries={headerEntries} />
+          ) : (
+            <TabEmpty title="No response headers" hint="The response did not include any headers." />
+          )
+        ) : tab === 'cookies' ? (
+          cookies.length > 0 ? (
+            <CookiesList cookies={cookies} />
+          ) : (
+            <TabEmpty title="No cookies" hint="No Set-Cookie headers were received in this response." />
+          )
+        ) : tab === 'timeline' ? (
+          <TimelineView timings={timings} />
+        ) : raw ? (
+          <div className="h-full min-h-0">
+            <MonacoEditor language="plaintext" value={raw} onChange={() => {}} height="100%" readOnly />
           </div>
+        ) : (
+          <TabEmpty title="No raw data" hint="There is nothing to show in raw form." />
         )}
       </div>
     </div>
   );
 }
 
-/** Empty state shown before the first response arrives. */
+/* ------------------------------- tab bodies ------------------------------- */
+
+function ResponseBody({
+  language,
+  bodyText,
+  tests
+}: {
+  language: string;
+  bodyText: string;
+  tests: { passed: number; failed: number; results: Array<{ name: string; passed: boolean; error?: string }> } | undefined;
+}) {
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      {tests && tests.results.length > 0 && (
+        <div className="border-b border-border shrink-0">
+          <details open={tests.failed > 0}>
+            <summary className="px-3 py-1.5 text-xs text-fg-muted cursor-pointer hover:text-fg bg-bg-secondary">
+              Tests ({tests.passed} passed, {tests.failed} failed)
+            </summary>
+            <div className="p-2 space-y-1 max-h-40 overflow-auto">
+              {tests.results.map((t, i) => (
+                <div key={i} className="flex items-center gap-2 text-xs font-mono">
+                  <span className={t.passed ? 'text-emerald-400' : 'text-red-400'}>{t.passed ? '✓' : '✗'}</span>
+                  <span className="text-fg truncate-fade flex-1">{t.name}</span>
+                  {!t.passed && t.error && <span className="text-red-400 text-[11px] truncate-fade">{t.error}</span>}
+                </div>
+              ))}
+            </div>
+          </details>
+        </div>
+      )}
+      <div className="flex-1 min-h-0">
+        <MonacoEditor language={language} value={bodyText} onChange={() => {}} height="100%" readOnly />
+      </div>
+    </div>
+  );
+}
+
+function HeadersList({ entries }: { entries: Array<[string, unknown]> }) {
+  return (
+    <div className="h-full overflow-auto p-3">
+      <div className="font-mono text-xs">
+        {entries.map(([k, v]) => (
+          <div key={k} className="flex gap-3 py-1.5 border-b border-border-subtle last:border-b-0">
+            <span className="text-fg-muted min-w-[200px] shrink-0 break-all">{k}</span>
+            <span className="text-fg break-all">{String(v)}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CookiesList({ cookies }: { cookies: Cookie[] }) {
+  const cols = ['Name', 'Value', 'Domain', 'Path', 'Expires', 'HttpOnly', 'Secure', 'SameSite'];
+  return (
+    <div className="h-full overflow-auto p-3">
+      <table className="w-full text-xs font-mono border-collapse">
+        <thead>
+          <tr className="text-left text-fg-muted border-b border-border">
+            {cols.map((c) => (
+              <th key={c} className="py-1.5 pr-4 font-medium whitespace-nowrap">
+                {c}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {cookies.map((c, i) => (
+            <tr key={i} className="border-b border-border-subtle last:border-b-0 align-top">
+              <td className="py-1.5 pr-4 text-fg font-semibold whitespace-nowrap">{c.name}</td>
+              <td className="py-1.5 pr-4 text-fg break-all">{c.value}</td>
+              <td className="py-1.5 pr-4 text-fg-muted break-all">{c.domain ?? '—'}</td>
+              <td className="py-1.5 pr-4 text-fg-muted break-all">{c.path ?? '—'}</td>
+              <td className="py-1.5 pr-4 text-fg-muted break-all">{c.expires ?? (c.maxAge ? `Max-Age ${c.maxAge}` : '—')}</td>
+              <td className="py-1.5 pr-4 text-fg-muted">{c.httpOnly ? '✓' : '—'}</td>
+              <td className="py-1.5 pr-4 text-fg-muted">{c.secure ? '✓' : '—'}</td>
+              <td className="py-1.5 pr-4 text-fg-muted whitespace-nowrap">{c.sameSite ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TimelineView({ timings }: { timings: ResponseTimings | undefined }) {
+  const total = timings?.total ?? 0;
+  const hasData = timings != null && TIMELINE_PHASES.some((p) => timings[p.key] != null);
+
+  if (!hasData) {
+    return <TabEmpty title="No timing data" hint="Timing breakdown is not available for this response." />;
+  }
+
+  const max = Math.max(
+    total,
+    ...TIMELINE_PHASES.map((p) => timings![p.key] ?? 0)
+  );
+
+  return (
+    <div className="h-full overflow-auto p-4 space-y-3">
+      {TIMELINE_PHASES.map((p) => {
+        const ms = timings[p.key];
+        const pct = ms != null && max > 0 ? Math.max(2, Math.round((ms / max) * 100)) : 0;
+        return (
+          <div key={p.key} className="flex items-center gap-3">
+            <span className="text-xs text-fg-muted w-32 shrink-0">{p.label}</span>
+            <div className="flex-1 h-1.5 rounded-full bg-bg-secondary overflow-hidden">
+              {ms != null && <div className="h-full rounded-full bg-accent/70" style={{ width: `${pct}%` }} />}
+            </div>
+            <span className="text-xs font-mono text-fg w-20 text-right shrink-0">
+              {ms != null ? formatDuration(ms) : '—'}
+            </span>
+          </div>
+        );
+      })}
+      <div className="flex items-center gap-3 pt-2 border-t border-border-subtle">
+        <span className="text-xs font-medium text-fg w-32 shrink-0">Total</span>
+        <div className="flex-1" />
+        <span className="text-xs font-mono text-fg w-20 text-right shrink-0">{formatDuration(total)}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ empty states ------------------------------ */
+
+/** Full-panel empty state shown before the first response arrives. */
 function EmptyResponse({ request }: { request: SerializedRequest | null }) {
   return (
     <div className="h-full flex flex-col items-center justify-center gap-6 px-8 text-center">
-      {/* Icon */}
       <div className="relative">
         <div className="w-16 h-16 rounded-2xl border border-border bg-bg-secondary flex items-center justify-center">
           <svg
@@ -183,11 +370,10 @@ function EmptyResponse({ request }: { request: SerializedRequest | null }) {
       <div>
         <p className="text-fg text-base font-semibold">Ready for your response</p>
         <p className="text-fg-muted text-xs mt-1.5 max-w-sm leading-relaxed">
-          Send the request and the response body, headers and test results will appear here instantly.
+          Send the request and the response body, headers, cookies, timing and raw data will appear here instantly.
         </p>
       </div>
 
-      {/* Status placeholders */}
       <div className="flex items-center gap-2 text-[11px] font-mono">
         <span className="px-2.5 py-1 rounded-md border border-border bg-bg-secondary text-fg-muted">Status —</span>
         <span className="px-2.5 py-1 rounded-md border border-border bg-bg-secondary text-fg-muted">Time —</span>
@@ -202,6 +388,19 @@ function EmptyResponse({ request }: { request: SerializedRequest | null }) {
           </span>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Per-tab empty state for a tab that has no data to show. */
+function TabEmpty({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="h-full flex flex-col items-center justify-center gap-2.5 text-center px-6">
+      <div className="w-11 h-11 rounded-xl border border-border bg-bg-secondary flex items-center justify-center text-fg-subtle text-lg">
+        ◔
+      </div>
+      <p className="text-fg text-sm font-medium">{title}</p>
+      <p className="text-fg-muted text-xs max-w-xs leading-relaxed">{hint}</p>
     </div>
   );
 }

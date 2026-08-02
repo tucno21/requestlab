@@ -380,10 +380,24 @@ export interface RequestResult {
   headers: Record<string, unknown>;
   data: unknown;
   dataBuffer: string; // base64 for binary
+  /** Raw HTTP message (status line + headers + original body) as received. */
+  raw?: string;
   size: number;
   duration: number;
+  /** Phase durations in ms (null when not measurable). */
+  timings?: ResponseTimings;
   timeline?: TimelineEntry[];
   testResults?: TestSummary;
+}
+
+export interface ResponseTimings {
+  dns: number | null;
+  connect: number | null;
+  ssl: number | null;
+  send: number | null;
+  wait: number | null;
+  download: number | null;
+  total: number;
 }
 
 export interface TestSummary {

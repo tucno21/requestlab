@@ -1,7 +1,9 @@
 import { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
+import { performance } from 'node:perf_hooks';
 import interpolate from '../common/interpolate';
 import { makeAxiosInstance } from '../engine/network';
 import { getOAuth2Token, addDigestInterceptor, createOAuth1Authorizer } from '../engine/auth';
+import { makeTimingAgents, runWithRequestPhases, socketPhases, RequestPhases } from './timing';
 import type { SerializedRequest, RequestResult } from '../shared/messages';
 import type { Auth, KeyValue, Param } from '../store/schema';
 
@@ -52,6 +54,8 @@ export async function runRequest(
   // auth
   await applyAuth(request.auth, headers, finalUrl, env);
 
+  const { httpAgent, httpsAgent } = makeTimingAgents();
+
   const axiosConfig: AxiosRequestConfig = {
     method,
     url: finalUrl,
@@ -60,7 +64,9 @@ export async function runRequest(
     timeout: options.timeout && options.timeout > 0 ? options.timeout : undefined,
     maxRedirects: options.followRedirects === false ? 0 : undefined,
     validateStatus: () => true, // never throw on HTTP status; we report it
-    responseType: 'arraybuffer' // gives us a Buffer to base64-encode uniformly
+    responseType: 'arraybuffer', // gives us a Buffer to base64-encode uniformly
+    httpAgent,
+    httpsAgent
   };
 
   const instance = makeAxiosInstance();
@@ -74,8 +80,13 @@ export async function runRequest(
   }
 
   let response: AxiosResponse;
+  let t0 = 0;
+  let phases: RequestPhases = { send: null, wait: null, download: null };
   try {
-    response = await instance(axiosConfig);
+    const out = await runWithRequestPhases(() => instance(axiosConfig));
+    response = out.value;
+    phases = out.phases;
+    t0 = out.t0;
   } catch (err) {
     const e = err as AxiosError;
     // Network / DNS / timeout errors surface here.
@@ -84,7 +95,7 @@ export async function runRequest(
     throw new Error(`[${code}] ${message}`);
   }
 
-  return normalizeResponse(response);
+  return normalizeResponse(response, { t0, phases });
 }
 
 /* --------------------------------- helpers --------------------------------- */
@@ -229,7 +240,10 @@ async function applyAuth(
   }
 }
 
-function normalizeResponse(response: AxiosResponse): RequestResult {
+function normalizeResponse(
+  response: AxiosResponse,
+  timing: { t0: number; phases: RequestPhases }
+): RequestResult {
   const buf = Buffer.isBuffer(response.data)
     ? response.data
     : Buffer.from(response.data ?? '');
@@ -242,15 +256,45 @@ function normalizeResponse(response: AxiosResponse): RequestResult {
     for (const [k, v] of Object.entries(response.headers)) flatHeaders[k] = v;
   }
 
+  const socket = (response.request as { socket?: unknown } | undefined)?.socket;
+  const sock = socketPhases(socket, timing.t0);
+
   return {
     statusCode: response.status,
     statusText: response.statusText ?? '',
     headers: flatHeaders,
     data,
     dataBuffer: buf.toString('base64'),
+    raw: buildRawMessage(response, flatHeaders, buf),
     size: buf.length,
-    duration: (response as any).responseTime ?? 0
+    duration: (response as any).responseTime ?? Math.round(performance.now() - timing.t0),
+    timings: {
+      dns: sock.dns,
+      connect: sock.connect,
+      ssl: sock.ssl,
+      send: timing.phases.send != null ? Math.round(timing.phases.send) : null,
+      wait: timing.phases.wait != null ? Math.round(timing.phases.wait) : null,
+      download: timing.phases.download != null ? Math.round(timing.phases.download) : null,
+      total: Math.max(1, Math.round(performance.now() - timing.t0))
+    }
   };
+}
+
+/** Rebuild the HTTP/1.x message exactly as received (status line + headers + original body). */
+function buildRawMessage(
+  response: AxiosResponse,
+  headers: Record<string, unknown>,
+  buf: Buffer
+): string {
+  const statusLine = `HTTP/${(response.request as { httpVersion?: string } | undefined)?.httpVersion ?? '1.1'} ${response.status} ${response.statusText ?? ''}`.trimEnd();
+  const headerLines = Object.entries(headers)
+    .map(([k, v]) => {
+      const values = Array.isArray(v) ? v : [v];
+      return values.map((val) => `${k}: ${String(val)}`).join('\r\n');
+    })
+    .join('\r\n');
+  const body = buf.toString('utf8');
+  return `${statusLine}\r\n${headerLines}\r\n\r\n${body}`;
 }
 
 function decodeBody(buf: Buffer, contentType: string): unknown {

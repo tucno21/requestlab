@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MutableRefObject } from 'react';
 import type { editor } from 'monaco-editor';
 import editorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
 import jsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker';
+
+export interface MonacoEditorApi {
+  /** Open Monaco's find widget pre-filled with the query. */
+  triggerFind: (query: string) => void;
+}
 
 // Wire Monaco workers for the Vite build. The webview CSP allows workers from
 // blob: and the webview origin, which is how Vite serves `?worker` chunks.
@@ -31,13 +37,15 @@ export function MonacoEditor({
   language = 'plaintext',
   onChange,
   height = 200,
-  readOnly = false
+  readOnly = false,
+  apiRef
 }: {
   value: string;
   language?: string;
   onChange: (value: string) => void;
   height?: number | string;
   readOnly?: boolean;
+  apiRef?: MutableRefObject<MonacoEditorApi | null>;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
@@ -79,11 +87,18 @@ export function MonacoEditor({
       padding: { top: 6, bottom: 6 }
     });
     editorRef.current = editor;
+    if (apiRef) {
+      apiRef.current = {
+        triggerFind: (query: string) =>
+          editor.trigger('requestlab-toolbar', 'actions.find', { searchString: query, findInSelection: false })
+      };
+    }
     const sub = editor.onDidChangeModelContent(() => onChangeRef.current(editor.getValue()));
     return () => {
       sub.dispose();
       editor.dispose();
       editorRef.current = null;
+      if (apiRef) apiRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [monaco]);
