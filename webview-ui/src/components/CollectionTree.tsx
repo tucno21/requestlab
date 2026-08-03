@@ -4,6 +4,7 @@ import type { CollectionItem, RequestLabCollection } from '@shared/store/schema'
 import { useCollectionStore } from '../stores/collection-store';
 import { methodColor } from './common';
 import { NewCollectionModal } from './NewCollectionModal';
+import { ImportCollectionModal } from './ImportCollectionModal';
 import * as messenger from '../messenger/client';
 
 function NodeIcon({ node }: { node: CollectionItem }) {
@@ -260,6 +261,7 @@ export function CollectionTree() {
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [editing, setEditing] = useState<EditingState | null>(null);
   const [showNewCollection, setShowNewCollection] = useState(false);
+  const [showImportCollection, setShowImportCollection] = useState(false);
 
   // When the host creates a folder (or any node) with startRename, focus an
   // inline rename input on it immediately.
@@ -302,7 +304,7 @@ export function CollectionTree() {
         <ToolbarButton onClick={() => setShowNewCollection(true)} title="New collection">
           <span className="text-accent">+</span> Collection
         </ToolbarButton>
-        <ToolbarButton onClick={() => messenger.openImportDialog()} title="Import (Postman, OpenAPI, Insomnia)">
+        <ToolbarButton onClick={() => setShowImportCollection(true)} title="Import (Postman, OpenAPI, Insomnia)">
           Import
         </ToolbarButton>
       </div>
@@ -395,6 +397,7 @@ export function CollectionTree() {
         )}
 
       {showNewCollection && <NewCollectionModal onClose={() => setShowNewCollection(false)} />}
+      {showImportCollection && <ImportCollectionModal onClose={() => setShowImportCollection(false)} />}
     </div>
   );
 }

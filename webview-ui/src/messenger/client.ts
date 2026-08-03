@@ -110,6 +110,11 @@ export function pickFolder(): void {
   send({ type: 'ui:pickFolder' });
 }
 
+/** Ask the host to open a file picker; result arrives via `pickFile:result`. */
+export function pickFile(): void {
+  send({ type: 'ui:pickFile' });
+}
+
 export function newRequest(collectionId: string, parentId?: string | null): void {
   send({ type: 'ui:newRequest', collectionId, parentId: parentId ?? null });
 }
@@ -142,6 +147,15 @@ export function openRequest(collectionId: string, nodeId: string): void {
 
 export function openImportDialog(): void {
   send({ type: 'ui:import' });
+}
+
+/** Import a collection file, optionally saving into a specific directory. */
+export function importCollection(
+  format: 'postman' | 'openapi' | 'insomnia',
+  sourcePath: string,
+  dirPath?: string
+): void {
+  send({ type: 'importCollection', format, sourcePath, dirPath });
 }
 
 export function openExportDialog(collectionId: string): void {

@@ -201,11 +201,17 @@ export class CollectionStore {
   }
 
   /** Import an already-built collection object into storage. */
-  async importCollection(collection: RequestLabCollection, name?: string): Promise<RequestLabCollection> {    this.normalize(collection);
+  async importCollection(collection: RequestLabCollection, name?: string, dirPath?: string): Promise<RequestLabCollection> {    this.normalize(collection);
     if (name) collection.name = name;
-    const file = path.join(this.storageRoot, `${slug(collection.name)}.${cryptoRandom().slice(0, 6)}.requestlab.json`);
+    const dir = dirPath && dirPath.trim() ? dirPath.trim() : '';
+    const fileName = `${slug(collection.name)}.${cryptoRandom().slice(0, 6)}.requestlab.json`;
+    const file = dir ? path.join(dir, fileName) : path.join(this.storageRoot, fileName);
     this.collections.set(collection.uid, collection);
     this.filePaths.set(collection.uid, file);
+    if (dir) {
+      this.customPaths.set(collection.uid, file);
+      await this.saveCustomPaths();
+    }
     await this.persist(collection.uid);
     return collection;
   }

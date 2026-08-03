@@ -74,6 +74,8 @@ export interface ImportCollectionMsg {
   format: 'postman' | 'openapi' | 'insomnia';
   sourcePath: string;
   targetName?: string;
+  /** Optional directory for the imported collection file; empty/undefined = default storage root. */
+  dirPath?: string;
 }
 
 export interface ExportCollectionMsg {
@@ -199,6 +201,9 @@ export interface UiRenameCollectionMsg {
 export interface UiImportDialogMsg {
   type: 'ui:import';
 }
+export interface UiPickFileMsg {
+  type: 'ui:pickFile';
+}
 export interface UiExportDialogMsg {
   type: 'ui:export';
   collectionId: string;
@@ -241,6 +246,7 @@ export type WebviewToHostMessage =
   | UiDeleteCollectionMsg
   | UiRenameCollectionMsg
   | UiImportDialogMsg
+  | UiPickFileMsg
   | UiExportDialogMsg
   | PanelReadyMsg;
 
@@ -311,6 +317,12 @@ export interface PickFolderResultMsg {
   path: string | null;
 }
 
+export interface PickFileResultMsg {
+  type: 'pickFile:result';
+  path: string | null;
+  fileName: string | null;
+}
+
 export interface EnvironmentsMsg {
   type: 'environments:list';
   collectionId: string;
@@ -361,6 +373,7 @@ export type HostToWebviewMessage =
   | ImportResultMsg
   | ExportResultMsg
   | PickFolderResultMsg
+  | PickFileResultMsg
   | EnvironmentsMsg
   | ThemeChangedMsg
   | WsMessageMsg

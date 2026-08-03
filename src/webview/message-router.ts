@@ -198,6 +198,9 @@ export class MessageRouter {
       case 'ui:import':
         return this.handleImportDialog();
 
+      case 'ui:pickFile':
+        return this.handlePickFile();
+
       case 'ui:export':
         return this.handleExportDialog(message.collectionId);
 
@@ -274,7 +277,7 @@ export class MessageRouter {
         filePath: message.sourcePath,
         name: message.targetName
       });
-      await this.store.importCollection(collection, message.targetName);
+      await this.store.importCollection(collection, message.targetName, message.dirPath?.trim());
       await this.pushCollections();
       this.postBoth({ type: 'import:result', collection, error: null });
     } catch (err) {
@@ -328,6 +331,23 @@ export class MessageRouter {
       openLabel: 'Select folder'
     });
     this.postSidebar({ type: 'pickFolder:result', path: uris?.[0]?.fsPath ?? null });
+  }
+
+  /** Shows a native file picker for choosing an import source file. */
+  private async handlePickFile(): Promise<void> {
+    const uris = await vscode.window.showOpenDialog({
+      canSelectFiles: true,
+      canSelectFolders: false,
+      canSelectMany: false,
+      openLabel: 'Select file to import',
+      filters: { 'Collection files': ['json', 'yaml', 'yml'] }
+    });
+    const uri = uris?.[0];
+    this.postSidebar({
+      type: 'pickFile:result',
+      path: uri?.fsPath ?? null,
+      fileName: uri?.fsPath ? uri.fsPath.split(/[\\/]/).pop() ?? null : null
+    });
   }
 
   /** Creates a request immediately (no name prompt) and opens it in the panel. */
