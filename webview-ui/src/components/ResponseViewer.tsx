@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCollectionStore, useResponseStore } from '../stores/collection-store';
 import { formatBytes, formatDuration, statusColorClass, stringifyBody, detectLanguage, methodColor } from './common';
 import { MonacoEditor } from './MonacoEditor';
@@ -84,6 +84,16 @@ export function ResponseViewer() {
   const error = useResponseStore((s) => s.error);
   const clear = useResponseStore((s) => s.clear);
   const request = useCollectionStore((s) => s.selectedRequest);
+
+  // Clear the previous response when switching to a different request.
+  const lastRequestUid = useRef<string | null>(null);
+  useEffect(() => {
+    const uid = request?.uid ?? null;
+    if (uid !== lastRequestUid.current) {
+      clear();
+      lastRequestUid.current = uid;
+    }
+  }, [request?.uid, clear]);
 
   const headerEntries = result ? Object.entries(result.headers) : [];
   const cookies = result ? parseCookies(result.headers) : [];
