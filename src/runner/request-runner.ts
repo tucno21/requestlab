@@ -107,7 +107,10 @@ function applyQueryParams(
   params: Array<{ key: string; value: string }>,
   env: Record<string, string>
 ): string {
-  if (!params.length) return url;
+  // When the URL already carries a query string (the Params tab syncs the URL
+  // bar with the params array), the URL is authoritative — merging again would
+  // double the params on the wire.
+  if (!params.length || url.includes('?')) return url;
   const search = params
     .map((p) => {
       const k = encodeURIComponent(interpolate(p.key, env));

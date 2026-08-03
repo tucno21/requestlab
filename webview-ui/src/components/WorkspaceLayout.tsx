@@ -6,6 +6,7 @@ import { RequestHeader } from './RequestHeader';
 import { RequestEditor } from './RequestEditor';
 import { ResponseViewer } from './ResponseViewer';
 import { EnvironmentManager } from './EnvironmentManager';
+import { paramsToUrl, urlToParams } from '../utils/url-sync';
 import type { SerializedRequest } from '@shared/messages';
 
 /**
@@ -36,7 +37,17 @@ function useRequestDraft() {
 
   const update = (patch: Partial<SerializedRequest>) => {
     if (!draft) return;
-    const next = { ...draft, ...patch };
+    let next = { ...draft, ...patch };
+
+    // Keep the URL bar and the Params tab in sync:
+    //  - editing the URL parses its query string into the params tab;
+    //  - editing the params folds the enabled rows back into the URL.
+    if (patch.url !== undefined && patch.params === undefined) {
+      next = { ...next, params: urlToParams(patch.url) };
+    } else if (patch.params !== undefined) {
+      next = { ...next, url: paramsToUrl(next.url, next.params) };
+    }
+
     setDraft(next);
     // Keep the store in sync so Send uses the latest, and auto-save (debounced).
     useCollectionStore.setState({ selectedRequest: next });
