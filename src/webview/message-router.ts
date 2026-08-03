@@ -457,7 +457,7 @@ export class MessageRouter {
     const collection = this.store.get(collectionId);
     if (!collection) return;
     const uri = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file(`${collection.name}.postman_collection.json`),
+      defaultUri: vscode.Uri.file(`${collection.name}.requestlab.json`),
       filters: { 'Postman Collection': ['json'] },
       saveLabel: 'Export'
     });

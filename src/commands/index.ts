@@ -104,7 +104,7 @@ export function registerCommands(
     const target = await pickCollection(collections, 'Export collection');
     if (!target) return;
     const uri = await vscode.window.showSaveDialog({
-      defaultUri: vscode.Uri.file(`${target.name}.postman_collection.json`),
+      defaultUri: vscode.Uri.file(`${target.name}.requestlab.json`),
       filters: { 'Postman Collection': ['json'] },
       saveLabel: 'Export'
     });
