@@ -36,7 +36,7 @@ export function RequestHeader({
 
   return (
     <div className="flex flex-col border-b border-border shrink-0">
-      {/* Request name */}
+      {/* Request name + environment selector */}
       <div className="flex items-center gap-2 px-3 pt-2 pb-1">
         <span className="text-[11px] text-fg-muted uppercase tracking-wide w-14 shrink-0">Name</span>
         <input
@@ -45,36 +45,6 @@ export function RequestHeader({
           onChange={(e) => draft && update({ name: e.target.value })}
           placeholder={draft ? 'Request name' : 'Select a request to start editing'}
           className={`${input} flex-1 text-xs`}
-          spellCheck={false}
-          disabled={!draft}
-        />
-        {draft && (
-          <span className={`text-[11px] whitespace-nowrap ${saving ? 'text-fg-muted' : 'text-accent'}`}>
-            {saving ? 'saving…' : 'saved'}
-          </span>
-        )}
-      </div>
-
-      {/* URL bar */}
-      <div className="flex items-center gap-2 px-3 pb-2">
-        <select
-          value={method}
-          onChange={(e) => draft && update({ method: e.target.value })}
-          disabled={!draft}
-          className={`${input} text-xs font-semibold ${methodColor(method)}`}
-        >
-          {HTTP_METHODS.map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-        <input
-          type="text"
-          value={draft?.url ?? ''}
-          onChange={(e) => draft && update({ url: e.target.value })}
-          placeholder="https://api.example.com/users"
-          className={`${input} flex-1 text-[13px] min-w-0`}
           spellCheck={false}
           disabled={!draft}
         />
@@ -109,6 +79,36 @@ export function RequestHeader({
         >
           Save
         </button>
+        {draft && (
+          <span className={`text-[11px] whitespace-nowrap ${saving ? 'text-fg-muted' : 'text-accent'}`}>
+            {saving ? 'saving…' : 'saved'}
+          </span>
+        )}
+      </div>
+
+      {/* URL bar */}
+      <div className="flex items-center gap-2 px-3 pb-2">
+        <select
+          value={method}
+          onChange={(e) => draft && update({ method: e.target.value })}
+          disabled={!draft}
+          className={`${input} text-xs font-semibold ${methodColor(method)}`}
+        >
+          {HTTP_METHODS.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+        <input
+          type="text"
+          value={draft?.url ?? ''}
+          onChange={(e) => draft && update({ url: e.target.value })}
+          placeholder="https://api.example.com/users"
+          className={`${input} flex-1 text-[13px] min-w-0`}
+          spellCheck={false}
+          disabled={!draft}
+        />
         <button
           type="button"
           onClick={send}
