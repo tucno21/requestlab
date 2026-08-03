@@ -1,0 +1,5095 @@
+{
+  "format": "requestlab-collection",
+  "version": "1.0",
+  "name": "RequestLab Test Suite",
+  "uid": "requestlab-test-suite-2026",
+  "environments": [
+    {
+      "uid": "env-0318",
+      "name": "default",
+      "variables": [
+        {
+          "uid": "kv-0319",
+          "key": "baseUrl",
+          "value": "https://httpbin.org",
+          "enabled": true,
+          "description": "API base (httpbin) para pruebas"
+        },
+        {
+          "uid": "kv-0320",
+          "key": "httpbingo",
+          "value": "https://httpbingo.org",
+          "enabled": true
+        },
+        {
+          "uid": "kv-0321",
+          "key": "echo",
+          "value": "https://postman-echo.com",
+          "enabled": true
+        },
+        {
+          "uid": "kv-0322",
+          "key": "jsonPlaceholder",
+          "value": "https://jsonplaceholder.typicode.com",
+          "enabled": true
+        },
+        {
+          "uid": "kv-0323",
+          "key": "dummyJson",
+          "value": "https://dummyjson.com",
+          "enabled": true
+        },
+        {
+          "uid": "kv-0324",
+          "key": "resourceId",
+          "value": "42",
+          "enabled": true
+        },
+        {
+          "uid": "kv-0325",
+          "key": "statusCode",
+          "value": "200",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "activeEnvironment": "default",
+  "items": [
+    {
+      "uid": "fld-0025",
+      "type": "folder",
+      "name": "01 HTTP Methods",
+      "items": [
+        {
+          "uid": "req-0011",
+          "type": "http-request",
+          "name": "GET /get",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0009",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0010",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0014",
+          "type": "http-request",
+          "name": "POST /post",
+          "request": {
+            "method": "POST",
+            "url": "https://httpbin.org/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0012",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0013",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"hello\": \"world\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0017",
+          "type": "http-request",
+          "name": "PUT /put",
+          "request": {
+            "method": "PUT",
+            "url": "https://httpbin.org/put",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0015",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0016",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"updated\": true\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0020",
+          "type": "http-request",
+          "name": "PATCH /patch",
+          "request": {
+            "method": "PATCH",
+            "url": "https://httpbin.org/patch",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0018",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0019",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"patched\": true\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0021",
+          "type": "http-request",
+          "name": "DELETE /delete",
+          "request": {
+            "method": "DELETE",
+            "url": "https://httpbin.org/delete",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0022",
+          "type": "http-request",
+          "name": "HEAD /head",
+          "request": {
+            "method": "HEAD",
+            "url": "https://httpbin.org/head",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0023",
+          "type": "http-request",
+          "name": "OPTIONS /anything",
+          "request": {
+            "method": "OPTIONS",
+            "url": "https://httpbin.org/anything",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0024",
+          "type": "http-request",
+          "name": "TRACE /anything",
+          "request": {
+            "method": "TRACE",
+            "url": "https://httpbin.org/anything",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0049",
+      "type": "folder",
+      "name": "02 Query Parameters",
+      "items": [
+        {
+          "uid": "req-0031",
+          "type": "http-request",
+          "name": "Query params básicos",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get",
+            "params": [
+              {
+                "uid": "kv-0028",
+                "key": "foo",
+                "value": "bar",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0029",
+                "key": "baz",
+                "value": "qux",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0030",
+                "key": "limit",
+                "value": "10",
+                "enabled": true
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0026",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0027",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0037",
+          "type": "http-request",
+          "name": "Query params múltiples",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get",
+            "params": [
+              {
+                "uid": "kv-0034",
+                "key": "tags",
+                "value": "a",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0035",
+                "key": "tags",
+                "value": "b",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0036",
+                "key": "q",
+                "value": "requestlab",
+                "enabled": true
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0032",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0033",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0042",
+          "type": "http-request",
+          "name": "Query param deshabilitado",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get",
+            "params": [
+              {
+                "uid": "kv-0040",
+                "key": "active",
+                "value": "yes",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0041",
+                "key": "inactive",
+                "value": "no",
+                "enabled": false
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0038",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0039",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0048",
+          "type": "http-request",
+          "name": "Query params caracteres especiales",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get",
+            "params": [
+              {
+                "uid": "kv-0045",
+                "key": "q",
+                "value": "a b&c=d",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0046",
+                "key": "emoji",
+                "value": "🎉",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0047",
+                "key": "unicode",
+                "value": "café",
+                "enabled": true
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0043",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0044",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0067",
+      "type": "folder",
+      "name": "03 Path Parameters",
+      "items": [
+        {
+          "uid": "req-0053",
+          "type": "http-request",
+          "name": "Path param simple",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/anything/{id}",
+            "params": [
+              {
+                "uid": "kv-0052",
+                "key": "id",
+                "value": "42",
+                "enabled": true,
+                "description": "path variable"
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0050",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0051",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0058",
+          "type": "http-request",
+          "name": "Path param múltiple",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/anything/{collection}/{id}",
+            "params": [
+              {
+                "uid": "kv-0056",
+                "key": "collection",
+                "value": "users",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0057",
+                "key": "id",
+                "value": "7",
+                "enabled": true
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0054",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0055",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0063",
+          "type": "http-request",
+          "name": "Path param con dos puntos",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/anything/:resource/:id",
+            "params": [
+              {
+                "uid": "kv-0061",
+                "key": "resource",
+                "value": "books",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0062",
+                "key": "id",
+                "value": "3",
+                "enabled": true
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0059",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0060",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0066",
+          "type": "http-request",
+          "name": "Path param variable de entorno",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/anything/{{resourceId}}",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0064",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0065",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0080",
+      "type": "folder",
+      "name": "04 Headers",
+      "items": [
+        {
+          "uid": "req-0071",
+          "type": "http-request",
+          "name": "Headers personalizados",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/headers",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0068",
+                "key": "X-Custom-Header",
+                "value": "custom-value",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0069",
+                "key": "X-Request-Id",
+                "value": "{{$randomUUID}}",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0070",
+                "key": "X-Verbose",
+                "value": "true",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0074",
+          "type": "http-request",
+          "name": "Echo headers (postman-echo)",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/headers",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0072",
+                "key": "X-Client",
+                "value": "RequestLab",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0073",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0076",
+          "type": "http-request",
+          "name": "Header User-Agent custom",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/user-agent",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0075",
+                "key": "User-Agent",
+                "value": "RequestLab/1.0 (test-suite)",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0079",
+          "type": "http-request",
+          "name": "Header deshabilitado",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/headers",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0077",
+                "key": "X-Enabled",
+                "value": "yes",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0078",
+                "key": "X-Disabled",
+                "value": "no",
+                "enabled": false
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0096",
+      "type": "folder",
+      "name": "05 Body JSON",
+      "items": [
+        {
+          "uid": "req-0083",
+          "type": "http-request",
+          "name": "POST JSON básico",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0081",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0082",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"name\": \"RequestLab\",\n  \"version\": \"1.0\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0086",
+          "type": "http-request",
+          "name": "POST JSON anidado",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0084",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0085",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"user\": {\n    \"name\": \"Carlos\",\n    \"roles\": [\"admin\", \"dev\"]\n  },\n  \"active\": true\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0089",
+          "type": "http-request",
+          "name": "POST JSON con array",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0087",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0088",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"items\": [1, 2, 3, 4, 5]\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0092",
+          "type": "http-request",
+          "name": "POST JSON con variables dinámicas",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0090",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0091",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"id\": \"{{$randomUUID}}\",\n  \"ts\": \"{{$timestamp}}\",\n  \"n\": \"{{$randomInt}}\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0095",
+          "type": "http-request",
+          "name": "POST JSON a httpbin",
+          "request": {
+            "method": "POST",
+            "url": "https://httpbingo.org/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0093",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0094",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"site\": \"httpbingo.org\",\n  \"purpose\": \"tests\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0101",
+      "type": "folder",
+      "name": "06 Body XML",
+      "items": [
+        {
+          "uid": "req-0098",
+          "type": "http-request",
+          "name": "POST XML simple",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0097",
+                "key": "Content-Type",
+                "value": "application/xml",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "xml",
+              "xml": "<note>\n  <to>User</to>\n  <from>RequestLab</from>\n  <body>test</body>\n</note>"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0100",
+          "type": "http-request",
+          "name": "POST XML con atributos",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0099",
+                "key": "Content-Type",
+                "value": "application/xml",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "xml",
+              "xml": "<catalog>\n  <book id=\"bk101\">\n    <author>Gambardella</author>\n    <price>44.95</price>\n  </book>\n</catalog>"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0106",
+      "type": "folder",
+      "name": "07 Body Text",
+      "items": [
+        {
+          "uid": "req-0103",
+          "type": "http-request",
+          "name": "POST texto plano",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0102",
+                "key": "Content-Type",
+                "value": "text/plain",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "text",
+              "text": "Hola desde RequestLab"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0105",
+          "type": "http-request",
+          "name": "POST texto multilínea",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0104",
+                "key": "Content-Type",
+                "value": "text/plain",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "text",
+              "text": "linea uno\nlinea dos\nlinea tres"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0111",
+      "type": "folder",
+      "name": "08 Raw Body",
+      "items": [
+        {
+          "uid": "req-0108",
+          "type": "http-request",
+          "name": "POST raw JSON string",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0107",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"raw\": true, \"note\": \"sent as raw\"}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0110",
+          "type": "http-request",
+          "name": "POST raw texto libre",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0109",
+                "key": "Content-Type",
+                "value": "text/plain",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "contenido crudo sin estructura\nsegunda linea"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0121",
+      "type": "folder",
+      "name": "09 Form Urlencoded",
+      "items": [
+        {
+          "uid": "req-0116",
+          "type": "http-request",
+          "name": "POST form urlencoded",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0112",
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "form",
+              "formUrlEncoded": [
+                {
+                  "uid": "kv-0113",
+                  "key": "username",
+                  "value": "carlos",
+                  "enabled": true,
+                  "type": "text"
+                },
+                {
+                  "uid": "kv-0114",
+                  "key": "password",
+                  "value": "secreto",
+                  "enabled": true,
+                  "type": "text"
+                },
+                {
+                  "uid": "kv-0115",
+                  "key": "remember",
+                  "value": "true",
+                  "enabled": true,
+                  "type": "text"
+                }
+              ]
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0120",
+          "type": "http-request",
+          "name": "Form con campo deshabilitado",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0117",
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "form",
+              "formUrlEncoded": [
+                {
+                  "uid": "kv-0118",
+                  "key": "enviar",
+                  "value": "si",
+                  "enabled": true,
+                  "type": "text"
+                },
+                {
+                  "uid": "kv-0119",
+                  "key": "omitir",
+                  "value": "no",
+                  "enabled": false,
+                  "type": "text"
+                }
+              ]
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0130",
+      "type": "folder",
+      "name": "10 Multipart Form Data",
+      "items": [
+        {
+          "uid": "req-0125",
+          "type": "http-request",
+          "name": "POST multipart texto",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0122",
+                "key": "Content-Type",
+                "value": "multipart/form-data",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "multipartForm",
+              "multipartForm": [
+                {
+                  "uid": "mp-0123",
+                  "key": "nombre",
+                  "value": "Carlos",
+                  "type": "text",
+                  "enabled": true
+                },
+                {
+                  "uid": "mp-0124",
+                  "key": "nota",
+                  "value": "multipart",
+                  "type": "text",
+                  "enabled": true
+                }
+              ]
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0129",
+          "type": "http-request",
+          "name": "Multipart texto + archivo (ruta de ejemplo)",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0126",
+                "key": "Content-Type",
+                "value": "multipart/form-data",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "multipartForm",
+              "multipartForm": [
+                {
+                  "uid": "mp-0127",
+                  "key": "file",
+                  "value": "",
+                  "type": "file",
+                  "file": [
+                    "C:/temp/nota.txt"
+                  ],
+                  "enabled": true
+                },
+                {
+                  "uid": "mp-0128",
+                  "key": "titulo",
+                  "value": "mi archivo",
+                  "type": "text",
+                  "enabled": true
+                }
+              ]
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0135",
+      "type": "folder",
+      "name": "11 File Upload",
+      "items": [
+        {
+          "uid": "req-0131",
+          "type": "http-request",
+          "name": "POST archivo binario (bytes)",
+          "request": {
+            "method": "POST",
+            "url": "https://httpbingo.org/post",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "raw",
+              "raw": "contenido-bytes"
+            }
+          }
+        },
+        {
+          "uid": "req-0134",
+          "type": "http-request",
+          "name": "Upload de ejemplo (echo multipart file)",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0132",
+                "key": "Content-Type",
+                "value": "multipart/form-data",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "multipartForm",
+              "multipartForm": [
+                {
+                  "uid": "mp-0133",
+                  "key": "upload",
+                  "value": "",
+                  "type": "file",
+                  "file": [],
+                  "enabled": true
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0145",
+      "type": "folder",
+      "name": "12 Authentication",
+      "items": [
+        {
+          "uid": "req-0136",
+          "type": "http-request",
+          "name": "Basic auth correcto (postman-echo)",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/basic-auth",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "basic",
+              "basic": {
+                "username": "postman",
+                "password": "password"
+              }
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0137",
+          "type": "http-request",
+          "name": "Basic auth incorrecto (espera 401)",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/basic-auth",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "basic",
+              "basic": {
+                "username": "postman",
+                "password": "malo"
+              }
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0139",
+          "type": "http-request",
+          "name": "Bearer token",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/headers",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0138",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "bearer",
+              "bearer": {
+                "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.ejemplo.firma",
+                "prefix": "Bearer"
+              }
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0140",
+          "type": "http-request",
+          "name": "API Key en header",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/headers",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "apikey",
+              "apikey": {
+                "key": "X-API-Key",
+                "value": "demo-key-123",
+                "addTo": "header"
+              }
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0141",
+          "type": "http-request",
+          "name": "API Key en query",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "apikey",
+              "apikey": {
+                "key": "api_key",
+                "value": "query-key",
+                "addTo": "query"
+              }
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0142",
+          "type": "http-request",
+          "name": "Digest auth (postman-echo)",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/digest-auth",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "digest",
+              "digest": {
+                "username": "postman",
+                "password": "password"
+              }
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0143",
+          "type": "http-request",
+          "name": "OAuth1 (postman-echo, espera 401 sin firma)",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/oauth1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "oauth1",
+              "oauth1": {
+                "signatureMethod": "HMAC-SHA1",
+                "consumerKey": "demo",
+                "consumerSecret": "secret",
+                "accessToken": "",
+                "tokenSecret": ""
+              }
+            }
+          }
+        },
+        {
+          "uid": "req-0144",
+          "type": "http-request",
+          "name": "OAuth2 client_credentials (ejemplo)",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/oauth2/token",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "auth": {
+              "mode": "oauth2",
+              "oauth2": {
+                "grantType": "client_credentials",
+                "clientId": "demo",
+                "clientSecret": "secret",
+                "accessTokenUrl": "https://postman-echo.com/oauth2/token"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0150",
+      "type": "folder",
+      "name": "13 Cookies",
+      "items": [
+        {
+          "uid": "req-0146",
+          "type": "http-request",
+          "name": "GET cookies (httpbin)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/cookies",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0147",
+          "type": "http-request",
+          "name": "GET cookies (postman-echo)",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/cookies",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0148",
+          "type": "http-request",
+          "name": "Set cookie",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/cookies/set?session=abc123",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0003",
+                "name": "Status 2xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(200);\nexpect(res.status).toBeLessThan(300);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0149",
+          "type": "http-request",
+          "name": "Set multiple cookies",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/cookies/set?one=1&two=2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0003",
+                "name": "Status 2xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(200);\nexpect(res.status).toBeLessThan(300);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0156",
+      "type": "folder",
+      "name": "14 Redirects",
+      "items": [
+        {
+          "uid": "req-0151",
+          "type": "http-request",
+          "name": "Redirect simple (2 saltos)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/redirect/2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "followRedirects": true,
+              "maxRedirects": 5
+            }
+          }
+        },
+        {
+          "uid": "req-0152",
+          "type": "http-request",
+          "name": "Redirect relativo",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/relative-redirect/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "followRedirects": true
+            }
+          }
+        },
+        {
+          "uid": "req-0153",
+          "type": "http-request",
+          "name": "Redirect absoluto",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/absolute-redirect/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "followRedirects": true
+            }
+          }
+        },
+        {
+          "uid": "req-0154",
+          "type": "http-request",
+          "name": "Redirect sin seguir (espera 302)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/redirect/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0004",
+                "name": "Status 302",
+                "value": "expect(res.status).toBe(302);",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "followRedirects": false
+            }
+          }
+        },
+        {
+          "uid": "req-0155",
+          "type": "http-request",
+          "name": "Redirect echo (postman-echo)",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/redirect-to?url=https://httpbin.org/get",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "followRedirects": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0162",
+      "type": "folder",
+      "name": "15 Compression",
+      "items": [
+        {
+          "uid": "req-0157",
+          "type": "http-request",
+          "name": "GET gzip",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/gzip",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0158",
+          "type": "http-request",
+          "name": "GET deflate",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/deflate",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0159",
+          "type": "http-request",
+          "name": "GET brotli (httpbin.org)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/brotli",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0160",
+          "type": "http-request",
+          "name": "GET brotli (httpbingo 501 esperado)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/brotli",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            }
+          }
+        },
+        {
+          "uid": "req-0161",
+          "type": "http-request",
+          "name": "Gzip postman-echo",
+          "request": {
+            "method": "GET",
+            "url": "https://postman-echo.com/gzip",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0176",
+      "type": "folder",
+      "name": "16 Status Codes",
+      "items": [
+        {
+          "uid": "req-0163",
+          "type": "http-request",
+          "name": "Status 200",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/200",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0164",
+          "type": "http-request",
+          "name": "Status 201",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/201",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0002",
+                "name": "Status 201",
+                "value": "expect(res.status).toBe(201);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0165",
+          "type": "http-request",
+          "name": "Status 204",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/204",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0003",
+                "name": "Status 2xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(200);\nexpect(res.status).toBeLessThan(300);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0166",
+          "type": "http-request",
+          "name": "Status 301",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/301",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0004",
+                "name": "Status 302",
+                "value": "expect(res.status).toBe(302);",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "followRedirects": false
+            }
+          }
+        },
+        {
+          "uid": "req-0167",
+          "type": "http-request",
+          "name": "Status 400",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/400",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0168",
+          "type": "http-request",
+          "name": "Status 401",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/401",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0169",
+          "type": "http-request",
+          "name": "Status 403",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/403",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0170",
+          "type": "http-request",
+          "name": "Status 404",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/404",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0171",
+          "type": "http-request",
+          "name": "Status 418 (teapot)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/418",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0006",
+                "name": "Status 418",
+                "value": "expect(res.status).toBe(418);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0173",
+          "type": "http-request",
+          "name": "Status 500",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/500",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0172",
+                "name": "Status 500",
+                "value": "expect(res.status).toBe(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0175",
+          "type": "http-request",
+          "name": "Status 503",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/503",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0174",
+                "name": "Status 503",
+                "value": "expect(res.status).toBe(503);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0180",
+      "type": "folder",
+      "name": "17 Timeout",
+      "items": [
+        {
+          "uid": "req-0177",
+          "type": "http-request",
+          "name": "Delay 3s con timeout 5000ms",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/3",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "timeout": 5000
+            }
+          }
+        },
+        {
+          "uid": "req-0178",
+          "type": "http-request",
+          "name": "Delay 3s con timeout 2000ms (falla esperado)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/3",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "settings": {
+              "timeout": 2000
+            }
+          }
+        },
+        {
+          "uid": "req-0179",
+          "type": "http-request",
+          "name": "Timeout con variable",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/5",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ],
+            "settings": {
+              "timeout": 10000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0185",
+      "type": "folder",
+      "name": "18 Delay",
+      "items": [
+        {
+          "uid": "req-0181",
+          "type": "http-request",
+          "name": "Delay 1 segundo",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0182",
+          "type": "http-request",
+          "name": "Delay 2 segundos",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0183",
+          "type": "http-request",
+          "name": "Delay 4 segundos",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/4",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0184",
+          "type": "http-request",
+          "name": "Drip con numbytes",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/drip?numbytes=4&duration=1&delay=1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0190",
+      "type": "folder",
+      "name": "19 Streaming",
+      "items": [
+        {
+          "uid": "req-0186",
+          "type": "http-request",
+          "name": "Stream JSON (3 líneas)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/stream/3",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0187",
+          "type": "http-request",
+          "name": "Stream bytes (16)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/stream-bytes/16",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0188",
+          "type": "http-request",
+          "name": "Stream bytes con chunk (32)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/stream-bytes/32?chunk_size=4",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0189",
+          "type": "http-request",
+          "name": "Bytes aleatorios (16)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/bytes/16",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0195",
+      "type": "folder",
+      "name": "20 Binary Responses",
+      "items": [
+        {
+          "uid": "req-0191",
+          "type": "http-request",
+          "name": "Imagen PNG",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/image/png",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0192",
+          "type": "http-request",
+          "name": "Imagen JPEG",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/image/jpeg",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0193",
+          "type": "http-request",
+          "name": "Imagen SVG",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/image/svg",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0194",
+          "type": "http-request",
+          "name": "Image WEBP",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/image/webp",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0199",
+      "type": "folder",
+      "name": "21 Downloads",
+      "items": [
+        {
+          "uid": "req-0196",
+          "type": "http-request",
+          "name": "Descarga PNG (guardar archivo)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/image/png",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            }
+          }
+        },
+        {
+          "uid": "req-0197",
+          "type": "http-request",
+          "name": "Descarga JSON (guardar)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/json",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            }
+          }
+        },
+        {
+          "uid": "req-0198",
+          "type": "http-request",
+          "name": "Descarga HTML",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/html",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0213",
+      "type": "folder",
+      "name": "22 CRUD",
+      "items": [
+        {
+          "uid": "req-0202",
+          "type": "http-request",
+          "name": "Create (POST) recurso",
+          "request": {
+            "method": "POST",
+            "url": "https://jsonplaceholder.typicode.com/posts",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0200",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0201",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"title\": \"Nuevo post\",\n  \"body\": \"Contenido\",\n  \"userId\": 1\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0002",
+                "name": "Status 201",
+                "value": "expect(res.status).toBe(201);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0204",
+          "type": "http-request",
+          "name": "Read (GET) recurso",
+          "request": {
+            "method": "GET",
+            "url": "https://jsonplaceholder.typicode.com/posts/1",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0203",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0205",
+          "type": "http-request",
+          "name": "Read listado",
+          "request": {
+            "method": "GET",
+            "url": "https://jsonplaceholder.typicode.com/posts",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0008",
+                "name": "Is array",
+                "value": "expect(res.body).toHaveProperty('length');",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0208",
+          "type": "http-request",
+          "name": "Update (PUT) recurso",
+          "request": {
+            "method": "PUT",
+            "url": "https://jsonplaceholder.typicode.com/posts/1",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0206",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0207",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"id\": 1,\n  \"title\": \"Actualizado\",\n  \"body\": \"Contenido nuevo\",\n  \"userId\": 1\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0211",
+          "type": "http-request",
+          "name": "Patch (PATCH) recurso",
+          "request": {
+            "method": "PATCH",
+            "url": "https://jsonplaceholder.typicode.com/posts/1",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0209",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0210",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"title\": \"Título parcheado\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0212",
+          "type": "http-request",
+          "name": "Delete (DELETE) recurso",
+          "request": {
+            "method": "DELETE",
+            "url": "https://jsonplaceholder.typicode.com/posts/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0218",
+      "type": "folder",
+      "name": "23 Pagination",
+      "items": [
+        {
+          "uid": "req-0214",
+          "type": "http-request",
+          "name": "Paginación con limit",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products?limit=2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0215",
+          "type": "http-request",
+          "name": "Paginación con limit+skip",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products?limit=2&skip=2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0216",
+          "type": "http-request",
+          "name": "Paginación users",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/users?limit=3&skip=3",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0217",
+          "type": "http-request",
+          "name": "Posts jsonplaceholder con _limit",
+          "request": {
+            "method": "GET",
+            "url": "https://jsonplaceholder.typicode.com/posts?_limit=2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0008",
+                "name": "Is array",
+                "value": "expect(res.body).toHaveProperty('length');",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0222",
+      "type": "folder",
+      "name": "24 Filtering",
+      "items": [
+        {
+          "uid": "req-0219",
+          "type": "http-request",
+          "name": "Filtrar por userId",
+          "request": {
+            "method": "GET",
+            "url": "https://jsonplaceholder.typicode.com/posts?userId=1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0008",
+                "name": "Is array",
+                "value": "expect(res.body).toHaveProperty('length');",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0220",
+          "type": "http-request",
+          "name": "Filtrar por categoría (dummyjson)",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products/category/smartphones",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0221",
+          "type": "http-request",
+          "name": "Filtrar por completed",
+          "request": {
+            "method": "GET",
+            "url": "https://jsonplaceholder.typicode.com/todos?completed=true",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0008",
+                "name": "Is array",
+                "value": "expect(res.body).toHaveProperty('length');",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0226",
+      "type": "folder",
+      "name": "25 Sorting",
+      "items": [
+        {
+          "uid": "req-0223",
+          "type": "http-request",
+          "name": "Sort por precio asc",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products?sortBy=price&order=asc",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0224",
+          "type": "http-request",
+          "name": "Sort por precio desc",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products?sortBy=price&order=desc",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0225",
+          "type": "http-request",
+          "name": "Sort usuarios por nombre",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/users?sortBy=firstName&order=asc",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0230",
+      "type": "folder",
+      "name": "26 Search",
+      "items": [
+        {
+          "uid": "req-0227",
+          "type": "http-request",
+          "name": "Buscar productos por q",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products/search?q=phone",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0228",
+          "type": "http-request",
+          "name": "Buscar productos con límite",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products/search?q=laptop&limit=2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0229",
+          "type": "http-request",
+          "name": "Buscar recetas",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/recipes/search?q=pasta",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0235",
+      "type": "folder",
+      "name": "27 UTF-8",
+      "items": [
+        {
+          "uid": "req-0231",
+          "type": "http-request",
+          "name": "Encoding utf8",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/encoding/utf8",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0234",
+          "type": "http-request",
+          "name": "POST UTF-8 en JSON",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0232",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0233",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"mensaje\": \"¡Hola! ñandú café\",\n  \"nombre\": \"José\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0242",
+      "type": "folder",
+      "name": "28 Unicode",
+      "items": [
+        {
+          "uid": "req-0237",
+          "type": "http-request",
+          "name": "Unicode en query",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/get?text=café_naïve",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0236",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0239",
+          "type": "http-request",
+          "name": "Unicode en header",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/headers",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0238",
+                "key": "X-Unicode",
+                "value": "ñandú-東京-🌍",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0241",
+          "type": "http-request",
+          "name": "Unicode en texto",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0240",
+                "key": "Content-Type",
+                "value": "text/plain; charset=utf-8",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "text",
+              "text": "日本語 테스트 العربية"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0247",
+      "type": "folder",
+      "name": "29 Emojis",
+      "items": [
+        {
+          "uid": "req-0243",
+          "type": "http-request",
+          "name": "Emoji en query",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/get?emoji=🚀",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0246",
+          "type": "http-request",
+          "name": "Emoji en JSON body",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0244",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0245",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"mensaje\": \"¡Excelente! 🎉🔥\",\n  \"estado\": \"✅\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0258",
+      "type": "folder",
+      "name": "30 Special Characters",
+      "items": [
+        {
+          "uid": "req-0253",
+          "type": "http-request",
+          "name": "Caracteres especiales en query",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get",
+            "params": [
+              {
+                "uid": "kv-0250",
+                "key": "q",
+                "value": "a b&c=d?e#f",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0251",
+                "key": "amp",
+                "value": "x&y",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0252",
+                "key": "plus",
+                "value": "1+1",
+                "enabled": true
+              }
+            ],
+            "headers": [
+              {
+                "uid": "kv-0248",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0249",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0254",
+          "type": "http-request",
+          "name": "Espacios en URL",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/get?text=hola%20mundo",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0257",
+          "type": "http-request",
+          "name": "Caracteres en JSON",
+          "request": {
+            "method": "POST",
+            "url": "https://postman-echo.com/post",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0255",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0256",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"quotes\": \"texto con \\\"comillas\\\"\",\n  \"slash\": \"a/b\\\\c\",\n  \"newline\": \"linea1\\nlinea2\"\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0262",
+      "type": "folder",
+      "name": "31 Cache",
+      "items": [
+        {
+          "uid": "req-0259",
+          "type": "http-request",
+          "name": "Cache hit (segunda llamada)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/cache",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0260",
+          "type": "http-request",
+          "name": "Cache con TTL 1s",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/cache/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0261",
+          "type": "http-request",
+          "name": "Cache con variable",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/cache/{{$randomInt}}",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0266",
+      "type": "folder",
+      "name": "32 ETag",
+      "items": [
+        {
+          "uid": "req-0263",
+          "type": "http-request",
+          "name": "ETag con etiqueta",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/etag/abc123",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0265",
+          "type": "http-request",
+          "name": "ETag con condicional (If-None-Match)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/etag/abc123",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0264",
+                "key": "If-None-Match",
+                "value": "\"abc123\"",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0276",
+      "type": "folder",
+      "name": "33 Content Negotiation",
+      "items": [
+        {
+          "uid": "req-0268",
+          "type": "http-request",
+          "name": "Accept JSON",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/json",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0267",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0270",
+          "type": "http-request",
+          "name": "Accept XML",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/xml",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0269",
+                "key": "Accept",
+                "value": "application/xml",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0272",
+          "type": "http-request",
+          "name": "Accept HTML",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/html",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0271",
+                "key": "Accept",
+                "value": "text/html",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0274",
+          "type": "http-request",
+          "name": "Accept text/plain",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/text",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0273",
+                "key": "Accept",
+                "value": "text/plain",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0275",
+          "type": "http-request",
+          "name": "Negotiation sin Accept (JSON por defecto)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/json",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0282",
+      "type": "folder",
+      "name": "34 Response Formats",
+      "items": [
+        {
+          "uid": "req-0277",
+          "type": "http-request",
+          "name": "Respuesta JSON",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/json",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0278",
+          "type": "http-request",
+          "name": "Respuesta XML",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/xml",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0279",
+          "type": "http-request",
+          "name": "Respuesta HTML",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/html",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0280",
+          "type": "http-request",
+          "name": "Respuesta robots.txt",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/robots.txt",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0281",
+          "type": "http-request",
+          "name": "Respuesta texto plano",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/text",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0287",
+      "type": "folder",
+      "name": "35 Response Size",
+      "items": [
+        {
+          "uid": "req-0283",
+          "type": "http-request",
+          "name": "Range 8 bytes",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/range/8",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0285",
+          "type": "http-request",
+          "name": "Range 16 bytes con offset",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/range/16",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0284",
+                "key": "Range",
+                "value": "bytes=0-7",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0286",
+          "type": "http-request",
+          "name": "Bytes 256 (mayor)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/bytes/256",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0291",
+      "type": "folder",
+      "name": "36 Timeline Tests",
+      "items": [
+        {
+          "uid": "req-0288",
+          "type": "http-request",
+          "name": "Delay 1s (timeline)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0289",
+          "type": "http-request",
+          "name": "Delay 2s (timeline)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/delay/2",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0290",
+          "type": "http-request",
+          "name": "Stream timeline",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/stream/5",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0298",
+      "type": "folder",
+      "name": "37 Error Responses",
+      "items": [
+        {
+          "uid": "req-0292",
+          "type": "http-request",
+          "name": "404 no encontrado",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/404",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0294",
+          "type": "http-request",
+          "name": "500 error servidor",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/500",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0293",
+                "name": "Status 500",
+                "value": "expect(res.status).toBe(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0295",
+          "type": "http-request",
+          "name": "Recurso inexistente en dummyjson",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/products/999999",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0296",
+          "type": "http-request",
+          "name": "Bad request 400",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/400",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0297",
+          "type": "http-request",
+          "name": "Deny (acceso denegado)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/deny",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0005",
+                "name": "Status 4xx",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(400);\nexpect(res.status).toBeLessThan(500);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0305",
+      "type": "folder",
+      "name": "38 Network Tests",
+      "items": [
+        {
+          "uid": "req-0299",
+          "type": "http-request",
+          "name": "IP pública",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/ip",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0300",
+          "type": "http-request",
+          "name": "User-Agent visto por servidor",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/user-agent",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0301",
+          "type": "http-request",
+          "name": "UUID generado por servidor",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/uuid",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0303",
+          "type": "http-request",
+          "name": "Headers vistos por servidor",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/headers",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0302",
+                "key": "X-Trace",
+                "value": "req-{{$timestamp}}",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0304",
+          "type": "http-request",
+          "name": "Base64 decode",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/base64/SGVsbG8gV29ybGQh",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "uid": "fld-0317",
+      "type": "folder",
+      "name": "39 Miscellaneous",
+      "items": [
+        {
+          "uid": "req-0308",
+          "type": "http-request",
+          "name": "Anything echo (echo de todo)",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbin.org/anything",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0306",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0307",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0311",
+          "type": "http-request",
+          "name": "Anything POST",
+          "request": {
+            "method": "POST",
+            "url": "https://httpbin.org/anything",
+            "params": [],
+            "headers": [
+              {
+                "uid": "kv-0309",
+                "key": "Accept",
+                "value": "application/json",
+                "enabled": true
+              },
+              {
+                "uid": "kv-0310",
+                "key": "Content-Type",
+                "value": "application/json",
+                "enabled": true
+              }
+            ],
+            "body": {
+              "mode": "json",
+              "json": "{\n  \"anything\": true\n}"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0313",
+          "type": "http-request",
+          "name": "Status dinámico por variable",
+          "request": {
+            "method": "GET",
+            "url": "https://httpbingo.org/status/{{statusCode}}",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0312",
+                "name": "Status variable",
+                "value": "expect(res.status).toBeGreaterThanOrEqual(200);",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0314",
+          "type": "http-request",
+          "name": "Cita aleatoria (dummyjson)",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/quotes/random",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0315",
+          "type": "http-request",
+          "name": "Comentario por id",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/comments/1",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "uid": "req-0316",
+          "type": "http-request",
+          "name": "Todo aleatorio",
+          "request": {
+            "method": "GET",
+            "url": "https://dummyjson.com/todos/random",
+            "params": [],
+            "headers": [],
+            "body": {
+              "mode": "none"
+            },
+            "assertions": [
+              {
+                "uid": "ast-0001",
+                "name": "Status 200",
+                "value": "expect(res.status).toBe(200);",
+                "enabled": true
+              },
+              {
+                "uid": "ast-0007",
+                "name": "Has body",
+                "value": "expect(res.body).toBeTruthy();",
+                "enabled": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
