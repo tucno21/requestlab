@@ -2,6 +2,11 @@
 
 All notable changes to **RequestLab** are documented in this file.
 
+## [1.6.2] - 2026-08-03
+
+### Fixed
+- Response panel no longer keeps the previous request's response (body, headers, cookies, timeline, raw, snippet) when switching to a different request; it is cleared on request change.
+
 ## [1.6.0] - 2026-08-03
 
 ### Added
