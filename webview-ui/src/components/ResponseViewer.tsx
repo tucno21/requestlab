@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { useCollectionStore, useResponseStore } from '../stores/collection-store';
 import { formatBytes, formatDuration, statusColorClass, stringifyBody, detectLanguage, methodColor } from './common';
 import { MonacoEditor } from './MonacoEditor';
+import { CODEGEN_LANGUAGES, generateTypes, type CodegenLanguage } from '../utils/codegen';
 import type { SerializedRequest, ResponseTimings } from '@shared/messages';
 
-type ResponseTab = 'response' | 'headers' | 'cookies' | 'timeline' | 'raw';
+type ResponseTab = 'response' | 'headers' | 'cookies' | 'timeline' | 'raw' | 'snippet';
 
 const TABS: Array<{ id: ResponseTab; label: string }> = [
   { id: 'response', label: 'Response' },
   { id: 'headers', label: 'Headers' },
   { id: 'cookies', label: 'Cookies' },
   { id: 'timeline', label: 'Timeline' },
-  { id: 'raw', label: 'Raw' }
+  { id: 'raw', label: 'Raw' },
+  { id: 'snippet', label: 'Snippet' }
 ];
 
 interface Cookie {
@@ -76,6 +78,7 @@ const TIMELINE_PHASES: Array<{ key: keyof ResponseTimings; label: string }> = [
  */
 export function ResponseViewer() {
   const [tab, setTab] = useState<ResponseTab>('response');
+  const [snippetLang, setSnippetLang] = useState<CodegenLanguage>('typescript');
   const loading = useResponseStore((s) => s.loading);
   const result = useResponseStore((s) => s.result);
   const error = useResponseStore((s) => s.error);
@@ -90,6 +93,7 @@ export function ResponseViewer() {
   const bodyText = result ? stringifyBody(result.data, contentType) : '';
   const bodyLanguage = result ? detectLanguage(contentType) : 'plaintext';
   const raw = result?.raw ?? '';
+  const snippetCode = result ? generateTypes(result.data, snippetLang) : null;
 
   const copyActiveTab = () => {
     if (!result) return;
@@ -102,7 +106,9 @@ export function ResponseViewer() {
             ? TIMELINE_PHASES.map((p) => `${p.label}: ${timings?.[p.key] != null ? `${timings[p.key]} ms` : '—'}`).join('\n')
             : tab === 'raw'
               ? raw
-              : bodyText;
+              : tab === 'snippet'
+                ? snippetCode ?? ''
+                : bodyText;
     if (navigator.clipboard) void navigator.clipboard.writeText(text);
   };
 
@@ -203,6 +209,12 @@ export function ResponseViewer() {
           )
         ) : tab === 'timeline' ? (
           <TimelineView timings={timings} />
+        ) : tab === 'snippet' ? (
+          snippetCode != null ? (
+            <SnippetView code={snippetCode} language={snippetLang} onLanguageChange={setSnippetLang} />
+          ) : (
+            <TabEmpty title="Not a JSON response" hint="Generate types from an object or array in a JSON response body." />
+          )
         ) : raw ? (
           <div className="h-full min-h-0">
             <MonacoEditor language="plaintext" value={raw} onChange={() => {}} height="100%" readOnly />
@@ -335,6 +347,54 @@ function TimelineView({ timings }: { timings: ResponseTimings | undefined }) {
         <span className="text-xs font-medium text-fg w-32 shrink-0">Total</span>
         <div className="flex-1" />
         <span className="text-xs font-mono text-fg w-20 text-right shrink-0">{formatDuration(total)}</span>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------ snippet tab ------------------------------ */
+
+function SnippetView({
+  code,
+  language,
+  onLanguageChange
+}: {
+  code: string;
+  language: CodegenLanguage;
+  onLanguageChange: (l: CodegenLanguage) => void;
+}) {
+  const monacoLang = CODEGEN_LANGUAGES.find((l) => l.id === language)?.monaco ?? 'plaintext';
+  const copy = () => {
+    if (navigator.clipboard) void navigator.clipboard.writeText(code);
+  };
+
+  return (
+    <div className="flex flex-col h-full min-h-0">
+      <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border bg-bg-secondary shrink-0">
+        <span className="text-[11px] text-fg-muted">Language</span>
+        <select
+          value={language}
+          onChange={(e) => onLanguageChange(e.target.value as CodegenLanguage)}
+          className="bg-input-bg text-input-fg border border-input-border rounded-sm px-2 py-1 font-mono text-xs outline-none focus:border-focus"
+        >
+          {CODEGEN_LANGUAGES.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.label}
+            </option>
+          ))}
+        </select>
+        <div className="flex-1" />
+        <button
+          type="button"
+          onClick={copy}
+          title="Copy generated code"
+          className="text-xs text-fg-muted hover:text-fg border border-border rounded-sm px-2 py-1 shrink-0"
+        >
+          Copy
+        </button>
+      </div>
+      <div className="flex-1 min-h-0">
+        <MonacoEditor language={monacoLang} value={code} onChange={() => {}} height="100%" readOnly />
       </div>
     </div>
   );
