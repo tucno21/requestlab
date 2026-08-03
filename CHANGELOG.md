@@ -2,6 +2,11 @@
 
 All notable changes to **RequestLab** are documented in this file.
 
+## [1.6.0] - 2026-08-03
+
+### Added
+- `rl.setVar(key, value)` / `rl.getVar(key)` in post-response scripts (`script.res`): write variables back to the active environment, Postman "Tests scripts" style. Written vars are persisted to the collection and available to the next request via `{{variable}}`.
+
 ## [1.5.0] - 2026-08-03
 
 ### Added
