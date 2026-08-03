@@ -1,4 +1,6 @@
 import { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
+import fs from 'node:fs';
+import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import interpolate from '../common/interpolate';
 import { makeAxiosInstance } from '../engine/network';
@@ -46,7 +48,7 @@ export async function runRequest(
   const finalUrl = applyQueryParams(url, enabledParams, env);
 
   // body
-  const { data, contentType } = serializeBody(request, env);
+  const { data, contentType } = await serializeBody(request, env);
   if (contentType && !hasHeader(headers, 'content-type')) {
     headers['Content-Type'] = contentType;
   }
@@ -120,50 +122,67 @@ function applyQueryParams(
 function serializeBody(
   request: SerializedRequest,
   env: Record<string, string>
-): { data: unknown; contentType: string | null } {
+): Promise<{ data: unknown; contentType: string | null }> {
   const body = request.body;
   if (!body || body.mode === 'none' || body.mode === 'graphql') {
     if (body?.mode === 'graphql') {
       const query = interpolate(body.graphql?.query ?? '', env);
       const variables = interpolate(body.graphql?.variables ?? '', env);
-      return { data: JSON.stringify({ query, variables }), contentType: 'application/json' };
+      return Promise.resolve({ data: JSON.stringify({ query, variables }), contentType: 'application/json' });
     }
-    return { data: undefined, contentType: null };
+    return Promise.resolve({ data: undefined, contentType: null });
   }
 
   switch (body.mode) {
     case 'json':
-      return { data: interpolate(body.json ?? '', env), contentType: 'application/json' };
+      return Promise.resolve({ data: interpolate(body.json ?? '', env), contentType: 'application/json' });
     case 'text':
-      return { data: interpolate(body.text ?? '', env), contentType: 'text/plain' };
+      return Promise.resolve({ data: interpolate(body.text ?? '', env), contentType: 'text/plain' });
     case 'xml':
-      return { data: interpolate(body.xml ?? '', env), contentType: 'application/xml' };
+      return Promise.resolve({ data: interpolate(body.xml ?? '', env), contentType: 'application/xml' });
     case 'raw':
-      return { data: interpolate(body.raw ?? '', env), contentType: null };
-    case 'form': {
-      const form: Record<string, string> = {};
-      for (const f of body.formUrlEncoded ?? []) {
-        if (!f.enabled) continue;
-        form[interpolate(f.key, env)] = interpolate(f.value, env);
-      }
-      return { data: new URLSearchParams(form).toString(), contentType: 'application/x-www-form-urlencoded' };
-    }
-    case 'multipartForm': {
-      const form = new FormData();
-      for (const f of body.multipartForm ?? []) {
-        if (!f.enabled) continue;
-        const key = interpolate(f.key, env);
-        if (f.type === 'file' && f.file?.length) {
-          for (const file of f.file) form.append(key, file);
-        } else {
-          form.append(key, interpolate(f.value, env));
-        }
-      }
-      return { data: form, contentType: null }; // axios sets multipart boundary
-    }
+      return Promise.resolve({ data: interpolate(body.raw ?? '', env), contentType: null });
+    case 'form':
+      return serializeForm(body.formUrlEncoded ?? [], env);
     default:
-      return { data: undefined, contentType: null };
+      return Promise.resolve({ data: undefined, contentType: null });
   }
+}
+
+/** Form-urlencoded normally; if file fields are present, send as multipart. */
+async function serializeForm(
+  entries: Array<KeyValue & { type?: 'text' | 'file'; file?: string }>,
+  env: Record<string, string>
+): Promise<{ data: unknown; contentType: string | null }> {
+  const enabled = entries.filter((f) => f.enabled);
+  const hasFiles = enabled.some((f) => f.type === 'file' && f.file);
+
+  if (hasFiles) {
+    const form = new FormData();
+    for (const f of enabled) {
+      const key = interpolate(f.key, env);
+      if (!key) continue;
+      if (f.type === 'file' && f.file) {
+        try {
+          const buf = await fs.promises.readFile(f.file);
+          form.append(key, new Blob([buf]), path.basename(f.file));
+        } catch {
+          // unreadable file: skip the field
+        }
+      } else {
+        form.append(key, interpolate(f.value ?? '', env));
+      }
+    }
+    return { data: form, contentType: null }; // axios sets the multipart boundary
+  }
+
+  const params = new URLSearchParams();
+  for (const f of enabled) {
+    const key = interpolate(f.key, env);
+    if (!key) continue;
+    params.append(key, interpolate(f.value ?? '', env));
+  }
+  return { data: params.toString(), contentType: 'application/x-www-form-urlencoded' };
 }
 
 async function applyAuth(

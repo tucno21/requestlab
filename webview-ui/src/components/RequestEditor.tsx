@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { MonacoEditor } from './MonacoEditor';
 import { WebSocketTab } from './WebSocketTab';
 import { GrpcTab } from './GrpcTab';
 import type { SerializedRequest } from '@shared/messages';
-import type { RequestBody } from '@shared/store/schema';
+import type { KeyValue, RequestBody } from '@shared/store/schema';
+
+type FormEntry = KeyValue & { type?: 'text' | 'file'; file?: string };
 
 type Tab = 'params' | 'headers' | 'body' | 'auth' | 'tests' | 'ws' | 'grpc';
 
@@ -18,12 +21,10 @@ const TABS: Array<{ id: Tab; label: string }> = [
 ];
 
 const BODY_MODES: Array<{ id: RequestBody['mode']; label: string }> = [
-  { id: 'none', label: 'None' },
   { id: 'json', label: 'JSON' },
   { id: 'text', label: 'Text' },
   { id: 'xml', label: 'XML' },
-  { id: 'form', label: 'Form-urlencoded' },
-  { id: 'multipartForm', label: 'Multipart' },
+  { id: 'form', label: 'Form' },
   { id: 'raw', label: 'Raw' }
 ];
 
@@ -110,28 +111,9 @@ function BodyEditor({ body, onChange }: { body: RequestBody; onChange: (b: Reque
       {mode === 'none' && <p className="text-xs text-fg-muted">No body.</p>}
 
       {mode === 'form' && (
-        <KeyValueEditor
-          rows={(body.formUrlEncoded ?? []).map((f) => ({ key: f.key, value: f.value, enabled: f.enabled }))}
-          onChange={(rows) =>
-            onChange({
-              ...body,
-              mode: 'form',
-              formUrlEncoded: rows.map((r) => ({ uid: crypto.randomUUID(), ...r }))
-            })
-          }
-        />
-      )}
-
-      {mode === 'multipartForm' && (
-        <KeyValueEditor
-          rows={(body.multipartForm ?? []).map((f) => ({ key: f.key, value: f.value, enabled: f.enabled }))}
-          onChange={(rows) =>
-            onChange({
-              ...body,
-              mode: 'multipartForm',
-              multipartForm: rows.map((r) => ({ uid: crypto.randomUUID(), ...r, type: 'text' as const }))
-            })
-          }
+        <FormEditor
+          rows={body.formUrlEncoded ?? []}
+          onChange={(rows) => onChange({ ...body, mode: 'form', formUrlEncoded: rows })}
         />
       )}
 
@@ -170,6 +152,95 @@ function BodyEditor({ body, onChange }: { body: RequestBody; onChange: (b: Reque
           onChange={(v) => onChange({ ...body, mode: 'raw', raw: v })}
         />
       )}
+    </div>
+  );
+}
+
+/**
+ * Form editor with two kinds of rows: plain key/value fields and file uploads.
+ * The send content-type is dynamic: text rows send as
+ * application/x-www-form-urlencoded; adding a file row (+Add file) switches it
+ * to multipart/form-data, and removing the last file row switches it back.
+ */
+function FormEditor({ rows, onChange }: { rows: FormEntry[]; onChange: (rows: FormEntry[]) => void }) {
+  const setRows = (next: FormEntry[]) => onChange(next.map((r) => ({ ...r, uid: r.uid ?? crypto.randomUUID() })));
+  const addRow = () => setRows([...rows, { uid: crypto.randomUUID(), key: '', value: '', enabled: true, type: 'text' }]);
+  const addFile = () => setRows([...rows, { uid: crypto.randomUUID(), key: '', value: '', enabled: true, type: 'file' }]);
+  const updateRow = (i: number, patch: Partial<FormEntry>) =>
+    setRows(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  const removeRow = (i: number) => setRows(rows.filter((_, idx) => idx !== i));
+
+  const onFile = (i: number, e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    updateRow(i, {
+      file: (file as unknown as { path?: string } | undefined)?.path ?? '',
+      value: file?.name ?? ''
+    });
+  };
+
+  const isMultipart = rows.some((r) => r.type === 'file');
+
+  const input =
+    'flex-1 bg-input-bg border border-input-border rounded-sm px-2 py-1 font-mono text-xs outline-none focus:border-focus';
+
+  return (
+    <div className="space-y-2">
+      <p className="text-[11px] text-fg-muted leading-relaxed">
+        Fields are sent as <code className="font-mono">application/x-www-form-urlencoded</code>. Adding a file field (
+        <span className="font-mono">+ Add file</span>) automatically changes the send type to{' '}
+        <code className="font-mono">multipart/form-data</code>, and removing it switches back.
+      </p>
+
+      <div className="flex items-center gap-2">
+        <span className="text-[11px] text-fg-muted">Send as:</span>
+        <span
+          className={`px-2 py-0.5 rounded-sm border font-mono text-[11px] transition-colors ${
+            isMultipart
+              ? 'border-accent text-accent bg-bg-secondary'
+              : 'border-border text-fg-muted bg-bg-secondary'
+          }`}
+        >
+          {isMultipart ? 'multipart/form-data' : 'application/x-www-form-urlencoded'}
+        </span>
+      </div>
+
+      {rows.map((r, i) => (
+        <div key={r.uid ?? i} className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={r.enabled}
+            onChange={(e) => updateRow(i, { enabled: e.target.checked })}
+            className="accent-accent"
+          />
+          <input value={r.key} onChange={(e) => updateRow(i, { key: e.target.value })} placeholder="key" className={input} />
+          {r.type === 'file' ? (
+            <input
+              type="file"
+              onChange={(e) => onFile(i, e)}
+              className="flex-1 text-xs text-fg-muted file:mr-2 file:px-2 file:py-1 file:rounded-sm file:border file:border-border file:bg-bg-secondary file:text-fg file:text-xs file:cursor-pointer"
+            />
+          ) : (
+            <input
+              value={r.value}
+              onChange={(e) => updateRow(i, { value: e.target.value })}
+              placeholder="value"
+              className={input}
+            />
+          )}
+          <button type="button" onClick={() => removeRow(i)} className="text-fg-subtle hover:text-red-400 px-1" title="Remove">
+            ✕
+          </button>
+        </div>
+      ))}
+      {!rows.length && <p className="text-xs text-fg-muted">No fields yet.</p>}
+      <div className="flex gap-3 pt-1">
+        <button type="button" onClick={addRow} className="text-xs text-accent hover:underline">
+          + Add row
+        </button>
+        <button type="button" onClick={addFile} className="text-xs text-accent hover:underline">
+          + Add file
+        </button>
+      </div>
     </div>
   );
 }

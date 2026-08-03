@@ -117,7 +117,7 @@ export interface RequestBody {
   xml?: string;
   raw?: string;
   graphql?: { query: string; variables: string };
-  formUrlEncoded?: KeyValue[];
+  formUrlEncoded?: Array<KeyValue & { type?: 'text' | 'file'; file?: string }>;
   multipartForm?: Array<KeyValue & { type: 'text' | 'file'; file?: string[] }>;
 }
 
