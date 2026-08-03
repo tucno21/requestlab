@@ -71,7 +71,7 @@ export interface DuplicateNodeMsg {
 
 export interface ImportCollectionMsg {
   type: 'importCollection';
-  format: 'postman' | 'openapi' | 'insomnia';
+  format: 'postman' | 'openapi' | 'insomnia' | 'requestlab';
   sourcePath: string;
   targetName?: string;
   /** Optional directory for the imported collection file; empty/undefined = default storage root. */

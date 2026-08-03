@@ -156,7 +156,7 @@ export function openImportDialog(): void {
 
 /** Import a collection file, optionally saving into a specific directory. */
 export function importCollection(
-  format: 'postman' | 'openapi' | 'insomnia',
+  format: 'postman' | 'openapi' | 'insomnia' | 'requestlab',
   sourcePath: string,
   dirPath?: string
 ): void {

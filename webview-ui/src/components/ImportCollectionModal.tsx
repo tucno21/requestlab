@@ -4,7 +4,8 @@ import { onMessage, pickFile, pickFolder, importCollection } from '../messenger/
 const input =
   'bg-input-bg text-input-fg border border-input-border rounded-sm px-2 py-1 text-xs outline-none focus:border-focus placeholder:text-input-placeholder w-full';
 
-const FORMATS: Array<{ value: 'postman' | 'openapi' | 'insomnia'; label: string; description: string }> = [
+const FORMATS: Array<{ value: 'postman' | 'openapi' | 'insomnia' | 'requestlab'; label: string; description: string }> = [
+  { value: 'requestlab', label: 'RequestLab', description: 'Native .requestlab.json' },
   { value: 'postman', label: 'Postman', description: 'Postman Collection v2.1' },
   { value: 'openapi', label: 'OpenAPI', description: 'OpenAPI 3.0 / Swagger 2' },
   { value: 'insomnia', label: 'Insomnia', description: 'Insomnia v4/v5' }
@@ -21,7 +22,7 @@ type Destination = 'source' | 'custom' | 'default';
  *    exactly like creating a new collection without a path.
  */
 export function ImportCollectionModal({ onClose }: { onClose: () => void }) {
-  const [format, setFormat] = useState<'postman' | 'openapi' | 'insomnia'>('postman');
+  const [format, setFormat] = useState<'postman' | 'openapi' | 'insomnia' | 'requestlab'>('requestlab');
   const [sourcePath, setSourcePath] = useState('');
   const [sourceName, setSourceName] = useState('');
   const [dest, setDest] = useState<Destination>('default');
@@ -68,14 +69,14 @@ export function ImportCollectionModal({ onClose }: { onClose: () => void }) {
         <div className="space-y-3">
           <div>
             <label className="block text-[11px] text-fg-muted uppercase tracking-wide mb-1">Format</label>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               {FORMATS.map((f) => (
                 <button
                   key={f.value}
                   type="button"
                   onClick={() => setFormat(f.value)}
                   title={f.description}
-                  className={`flex-1 rounded-sm border px-3 py-1.5 text-xs text-left ${
+                  className={`rounded-sm border px-3 py-1.5 text-xs text-left ${
                     format === f.value
                       ? 'border-accent bg-accent/10 text-fg'
                       : 'border-border bg-bg-secondary text-fg-muted hover:bg-bg-hover'
@@ -98,7 +99,7 @@ export function ImportCollectionModal({ onClose }: { onClose: () => void }) {
                   setSourcePath(e.target.value);
                   setSourceName('');
                 }}
-                placeholder="Select a Postman / OpenAPI / Insomnia file…"
+                placeholder="Select a RequestLab / Postman / OpenAPI / Insomnia file…"
                 className={input}
                 spellCheck={false}
               />

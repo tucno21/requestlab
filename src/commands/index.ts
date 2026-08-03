@@ -73,6 +73,7 @@ export function registerCommands(
     vscode.commands.executeCommand('requestlab.sidebarView.focus');
     const format = await vscode.window.showQuickPick(
       [
+        { label: 'requestlab', description: 'Native .requestlab.json' },
         { label: 'postman', description: 'Postman Collection v2.1' },
         { label: 'openapi', description: 'OpenAPI 3.0 / Swagger 2' },
         { label: 'insomnia', description: 'Insomnia v4/v5' }
@@ -88,7 +89,7 @@ export function registerCommands(
     const { importCollection: doImport } = await import('../import-export/importer');
     try {
       const { collection } = await doImport({
-        format: format.label as 'postman' | 'openapi' | 'insomnia',
+        format: format.label as 'postman' | 'openapi' | 'insomnia' | 'requestlab',
         filePath: uris[0].fsPath
       });
       await store.importCollection(collection, collection.name);

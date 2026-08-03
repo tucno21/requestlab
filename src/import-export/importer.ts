@@ -9,7 +9,7 @@ import {
   type RequestLabCollection
 } from '../store/schema';
 
-export type ImportFormat = 'postman' | 'openapi' | 'insomnia';
+export type ImportFormat = 'postman' | 'openapi' | 'insomnia' | 'requestlab';
 
 export interface ImportSource {
   format: ImportFormat;
@@ -53,6 +53,17 @@ export async function importCollection(source: ImportSource): Promise<ImportResu
       case 'insomnia': {
         // Insomnia exports are either a single JSON object or NDJSON.
         brunoCollection = unwrapCollection(await insomniaToBruno(raw));
+        break;
+      }
+      case 'requestlab': {
+        // Native RequestLab collection: read and validate directly (no conversion).
+        const parsed = parseLooseJson(raw);
+        if (parsed?.format !== COLLECTION_FORMAT) {
+          throw new Error(
+            `Not a RequestLab collection. Expected "format": "${COLLECTION_FORMAT}", found: ${JSON.stringify(parsed?.format ?? 'missing')}`
+          );
+        }
+        brunoCollection = parsed;
         break;
       }
     }
