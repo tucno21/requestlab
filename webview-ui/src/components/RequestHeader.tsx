@@ -1,3 +1,4 @@
+import { Settings } from 'lucide-react';
 import { HTTP_METHODS, methodColor } from './common';
 import type { SerializedRequest } from '@shared/messages';
 
@@ -66,9 +67,9 @@ export function RequestHeader({
           type="button"
           onClick={onManageEnv}
           title="Manage environments"
-          className="bg-bg-secondary hover:bg-bg-hover text-fg border border-border rounded-sm px-2 py-1 text-xs shrink-0"
+          className="bg-bg-secondary hover:bg-bg-hover text-fg border border-border rounded-sm px-2 py-1 text-xs shrink-0 flex items-center"
         >
-          ⚙
+          <Settings size={13} />
         </button>
         <button
           type="button"

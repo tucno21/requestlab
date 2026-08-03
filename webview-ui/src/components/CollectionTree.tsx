@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronRight, Folder, FolderOpen } from 'lucide-react';
+import { ChevronRight, Folder, FolderOpen, Layers, MoreVertical, Pencil, Plus, Upload, X } from 'lucide-react';
 import type { CollectionItem, RequestLabCollection } from '@shared/store/schema';
 import { useCollectionStore } from '../stores/collection-store';
 import { methodColor } from './common';
@@ -225,9 +225,9 @@ function TreeItem({
                     e.stopPropagation();
                     startEdit(collectionId, node.uid);
                   }}
-                  className="text-fg-subtle hover:text-accent text-xs"
+                  className="text-fg-subtle hover:text-accent flex items-center"
                 >
-                  ✎
+                  <Pencil size={12} />
                 </button>
               )}
               <button
@@ -237,9 +237,9 @@ function TreeItem({
                   e.stopPropagation();
                   messenger.deleteNode(collectionId, node.uid);
                 }}
-                className="text-fg-subtle hover:text-red-400 text-xs"
+                className="text-fg-subtle hover:text-red-400 flex items-center"
               >
-                ✕
+                <X size={13} />
               </button>
             </div>
           </>
@@ -372,7 +372,7 @@ export function CollectionTree() {
                     className="text-fg-muted mr-1 shrink-0 transition-transform"
                     style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
                   />
-                  <span className="text-fg-muted mr-1">▤</span>
+                  <Layers size={13} className="text-fg-muted mr-1 shrink-0" />
                   {editing && editing.collectionId === collection.uid && editing.nodeId === null ? (
                     <RenameInput
                       initial={collection.name}
@@ -390,9 +390,9 @@ export function CollectionTree() {
                         e.stopPropagation();
                         messenger.newRequest(collection.uid);
                       }}
-                      className="px-1 text-fg-subtle hover:text-accent text-base leading-none"
+                      className="px-1 text-fg-subtle hover:text-accent flex items-center"
                     >
-                      +
+                      <Plus size={13} />
                     </button>
                     <button
                       type="button"
@@ -401,9 +401,9 @@ export function CollectionTree() {
                         e.stopPropagation();
                         messenger.openExportDialog(collection.uid);
                       }}
-                      className="px-1 text-fg-subtle hover:text-accent text-xs"
+                      className="px-1 text-fg-subtle hover:text-accent flex items-center"
                     >
-                      ↗
+                      <Upload size={13} />
                     </button>
                   </div>
                   <button
@@ -414,9 +414,9 @@ export function CollectionTree() {
                       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
                       openMenuAt(rect.left, rect.bottom + 4, { kind: 'collection', collectionId: collection.uid });
                     }}
-                    className="px-1 text-fg-subtle hover:text-accent text-sm leading-none"
+                    className="px-1 text-fg-subtle hover:text-accent flex items-center"
                   >
-                    ⋯
+                    <MoreVertical size={14} />
                   </button>
                 </div>
                 {isExpanded &&

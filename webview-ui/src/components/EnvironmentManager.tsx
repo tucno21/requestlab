@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import type { KeyValue } from '@shared/store/schema';
 import { useCollectionStore } from '../stores/collection-store';
 
@@ -40,9 +41,9 @@ function EnvRow({ env, isActive, onActive, onChange, onDelete }: {
           type="button"
           title="Delete environment"
           onClick={onDelete}
-          className="text-fg-subtle hover:text-red-400 px-1 text-xs"
+          className="text-fg-subtle hover:text-red-400 px-1 flex items-center"
         >
-          ✕
+          <X size={13} />
         </button>
       </div>
       {env.variables.map((v, i) => (

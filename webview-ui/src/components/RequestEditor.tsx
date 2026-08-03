@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent } from 'react';
+import { X } from 'lucide-react';
 import { MonacoEditor } from './MonacoEditor';
 import { WebSocketTab } from './WebSocketTab';
 import { GrpcTab } from './GrpcTab';
@@ -74,8 +75,8 @@ function KeyValueEditor({
             placeholder="value"
             className="flex-1 bg-input-bg border border-input-border rounded-sm px-2 py-1 font-mono text-xs outline-none focus:border-focus"
           />
-          <button type="button" onClick={() => removeRow(i)} className="text-fg-subtle hover:text-red-400 px-1" title="Remove">
-            ✕
+          <button type="button" onClick={() => removeRow(i)} className="text-fg-subtle hover:text-red-400 px-1 flex items-center" title="Remove">
+            <X size={13} />
           </button>
         </div>
       ))}
@@ -262,8 +263,8 @@ function FormEditor({ rows, onChange }: { rows: FormEntry[]; onChange: (rows: Fo
               className={input}
             />
           )}
-          <button type="button" onClick={() => removeRow(i)} className="text-fg-subtle hover:text-red-400 px-1" title="Remove">
-            ✕
+          <button type="button" onClick={() => removeRow(i)} className="text-fg-subtle hover:text-red-400 px-1 flex items-center" title="Remove">
+            <X size={13} />
           </button>
         </div>
       ))}
