@@ -28,7 +28,9 @@ export default defineConfig({
   },
   build: {
     outDir: '../media',
-    emptyOutDir: true,
+    // `media/` also holds the activity-bar icon (activitybar-icon.svg); keep it
+    // across builds instead of emptying the whole folder.
+    emptyOutDir: false,
     sourcemap: false,
     rollupOptions: {
       output: {

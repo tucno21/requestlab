@@ -91,6 +91,7 @@
           "type": "webview",
           "id": "requestlab.sidebarView",
           "name": "RequestLab",
+          "icon": "media/requestlab-view.svg",
           "visibility": "visible"
         }
       ]
