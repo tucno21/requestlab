@@ -2,7 +2,7 @@
   "name": "requestlab",
   "displayName": "RequestLab",
   "description": "Test and debug APIs directly in VS Code. An all-in-one HTTP, GraphQL, WebSocket and gRPC client — like Postman, inside your editor.",
-  "version": "0.0.1",
+  "version": "1.5.0",
   "publisher": "requestlab",
   "license": "MIT",
   "icon": "media/icon.png",
