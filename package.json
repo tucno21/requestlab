@@ -173,7 +173,7 @@
     "package": "npm run build:webview && npm run build:host",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js"
+    "test": "node scripts/run-smoke.mjs"
   },
   "dependencies": {
     "@faker-js/faker": "^9.0.0",
