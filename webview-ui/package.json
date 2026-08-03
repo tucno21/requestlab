@@ -13,6 +13,7 @@
     "@monaco-editor/react": "^4.7.0",
     "@tanstack/react-table": "^8.20.5",
     "allotment": "^1.20.2",
+    "lucide-react": "^1.28.0",
     "monaco-editor": "^0.52.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

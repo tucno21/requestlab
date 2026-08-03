@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { ChevronRight, Folder, FolderOpen } from 'lucide-react';
 import type { CollectionItem, RequestLabCollection } from '@shared/store/schema';
 import { useCollectionStore } from '../stores/collection-store';
 import { methodColor } from './common';
@@ -7,9 +8,14 @@ import { NewCollectionModal } from './NewCollectionModal';
 import { ImportCollectionModal } from './ImportCollectionModal';
 import * as messenger from '../messenger/client';
 
-function NodeIcon({ node }: { node: CollectionItem }) {
+function FolderIcon({ open }: { open: boolean }) {
+  const Icon = open ? FolderOpen : Folder;
+  return <Icon size={13} className="mr-1 text-fg-muted shrink-0" strokeWidth={1.8} />;
+}
+
+function NodeIcon({ node, expanded }: { node: CollectionItem; expanded?: boolean }) {
   if (node.type === 'folder') {
-    return <span className="mr-1 text-[11px] leading-none">📁</span>;
+    return <FolderIcon open={!!expanded} />;
   }
   return (
     <span className={`mr-1 text-[10px] font-mono font-semibold ${methodColor(node.request.method)}`}>
@@ -189,14 +195,13 @@ function TreeItem({
         ) : (
           <>
             {isFolder && (
-              <span
-                className="mr-0.5 text-fg-muted text-[9px] w-3 inline-flex justify-center transition-transform"
+              <ChevronRight
+                size={12}
+                className="mr-0.5 text-fg-muted shrink-0 transition-transform"
                 style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
-              >
-                ▶
-              </span>
+              />
             )}
-            <NodeIcon node={node} />
+            <NodeIcon node={node} expanded={isExpanded} />
             <span className="truncate-fade text-[13px] flex-1">{node.name}</span>
             <div className="hidden group-hover:flex items-center gap-1">
               {isFolder && (
@@ -362,12 +367,11 @@ export function CollectionTree() {
                     openMenu(e, { kind: 'collection', collectionId: collection.uid });
                   }}
                 >
-                  <span
-                    className="text-fg-muted mr-1 text-[9px] w-3 inline-flex justify-center transition-transform"
+                  <ChevronRight
+                    size={12}
+                    className="text-fg-muted mr-1 shrink-0 transition-transform"
                     style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
-                  >
-                    ▶
-                  </span>
+                  />
                   <span className="text-fg-muted mr-1">▤</span>
                   {editing && editing.collectionId === collection.uid && editing.nodeId === null ? (
                     <RenameInput
