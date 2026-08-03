@@ -265,7 +265,16 @@ export class MessageRouter {
           headers: result.headers,
           body: result.data,
           duration: result.duration
-        });
+        }, message.environment);
+      }
+      // Persist env vars written by scripts back into the active environment.
+      if (message.collectionUid && message.environmentUid && result.testResults?.envVars) {
+        await this.store.upsertEnvironmentVariables(
+          message.collectionUid,
+          message.environmentUid,
+          result.testResults.envVars
+        );
+        this.pushEnvironments(message.collectionUid);
       }
       this.postPanel({ type: 'sendRequest:result', requestId: message.requestId, result, error: null });
     } catch (err) {

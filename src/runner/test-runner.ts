@@ -11,6 +11,7 @@ export interface TestSummary {
   passed: number;
   failed: number;
   results: TestResult[];
+  envVars?: Record<string, string>;
 }
 
 export interface TestContext {
@@ -28,9 +29,31 @@ export interface TestContext {
  *   - `test(name, fn)`      register a test case (failures are captured)
  *   - `expect(actual)`      chai-like matchers (toBe, toEqual, …)
  *   - `response` / `res`    the normalized response object
+ *   - `rl.setVar(k, v)`     set/overwrite an environment variable (see seed)
+ *   - `rl.getVar(k)`        read an environment variable
+ *
+ * `seedVars` provides the starting environment values; variables written
+ * with `rl.setVar` are returned on `summary.envVars` so the caller can
+ * persist them back to the collection environment.
  */
-export async function runResponseScript(script: string, response: TestContext): Promise<TestSummary> {
+export async function runResponseScript(
+  script: string,
+  response: TestContext,
+  seedVars?: Record<string, string>
+): Promise<TestSummary> {
   const results: TestResult[] = [];
+  const seed = seedVars ?? {};
+  const envVars: Record<string, string> = { ...seed };
+  const written = new Set<string>();
+  const rl = {
+    setVar: (key: unknown, value: unknown) => {
+      const k = String(key);
+      if (!k) return;
+      envVars[k] = typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
+      written.add(k);
+    },
+    getVar: (key: unknown): string | undefined => envVars[String(key)]
+  };
 
   const helpers = `
     function test(name, fn) {
@@ -75,7 +98,8 @@ export async function runResponseScript(script: string, response: TestContext): 
   const sandbox: Record<string, unknown> = {
     results,
     response: responseObj,
-    res: responseObj
+    res: responseObj,
+    rl
   };
   vm.createContext(sandbox);
 
@@ -85,9 +109,13 @@ export async function runResponseScript(script: string, response: TestContext): 
     results.push({ name: 'script', passed: false, error: err instanceof Error ? err.message : String(err) });
   }
 
+  const persisted: Record<string, string> = {};
+  for (const k of written) persisted[k] = envVars[k];
+
   return {
     passed: results.filter((r) => r.passed).length,
     failed: results.filter((r) => !r.passed).length,
-    results
+    results,
+    envVars: persisted
   };
 }

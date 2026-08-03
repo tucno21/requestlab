@@ -80,7 +80,8 @@ export function notify(message: WebviewToHostMessage): void {
 export function sendRequestAndWait(
   requestId: string,
   request: SerializedRequest,
-  environment?: Record<string, string>
+  environment?: Record<string, string>,
+  context?: { collectionUid?: string; environmentUid?: string }
 ): Promise<RequestResult> {
   return new Promise((resolve, reject) => {
     const off = onMessage((msg) => {
@@ -90,7 +91,14 @@ export function sendRequestAndWait(
       else if (msg.result) resolve(msg.result);
       else reject(new Error('Empty response from host'));
     });
-    send({ type: 'sendRequest', requestId, request, environment });
+    send({
+      type: 'sendRequest',
+      requestId,
+      request,
+      environment,
+      collectionUid: context?.collectionUid,
+      environmentUid: context?.environmentUid
+    });
   });
 }
 

@@ -187,6 +187,26 @@ export class CollectionStore {
     await this.persist(collectionId);
   }
 
+  /** Merge variables written by scripts (`rl.setVar`) into an environment. */
+  async upsertEnvironmentVariables(
+    collectionId: string,
+    environmentUid: string,
+    vars: Record<string, string>
+  ): Promise<void> {
+    const collection = this.collections.get(collectionId);
+    const env = collection?.environments?.find((e) => e.uid === environmentUid);
+    if (!collection || !env) return;
+    for (const [key, value] of Object.entries(vars)) {
+      const existing = env.variables.find((v) => v.key === key);
+      if (existing) {
+        existing.value = value;
+      } else {
+        env.variables.push({ uid: cryptoRandom(), key, value, enabled: true });
+      }
+    }
+    await this.persist(collectionId);
+  }
+
   /** Delete a collection (removes the persisted file too). */
   async deleteCollection(collectionId: string): Promise<void> {
     const file = this.filePaths.get(collectionId);

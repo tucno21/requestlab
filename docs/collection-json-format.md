@@ -244,6 +244,25 @@ El runner soporta una API estilo `test(name, fn)` y `expect(...)` (matchers: `to
 }
 ```
 
+### Variables de entorno desde scripts (`rl.setVar` / `rl.getVar`)
+
+Dentro de `script.res` también puedes **leer y escribir variables de entorno** del entorno activo, igual que los *Tests scripts* de Postman:
+
+| API | Descripción |
+| --- | --- |
+| `rl.setVar(key, value)` | Escribe (o sobrescribe) una variable del entorno activo. Los valores que no son string se serializan con `JSON.stringify`. |
+| `rl.getVar(key)` | Lee el valor actual de una variable del entorno activo. |
+
+```jsonc
+{
+  "script": {
+    "res": "rl.setVar('access_token', res.body.token);\nrl.setVar('usuario_id', res.body.user.id);\nconst t = rl.getVar('access_token');\ntest('token guardado', () => expect(t).toBeTruthy());"
+  }
+}
+```
+
+> Las variables escritas con `rl.setVar` se persisten en el entorno activo de la colección (se crean si no existen y se sobrescriben si ya existen). Están disponibles para la **siguiente** request mediante `{{variable}}` o `rl.getVar(...)`.
+
 > Nota: la implementación concreta de `res` puede variar; usa los campos que tu entorno exponga (p. ej. `res.status`, `res.body`).
 
 ---

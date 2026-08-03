@@ -6,7 +6,7 @@ import * as path from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tmpDir = path.join(root, '.smoke-build');
-const smokeFiles = ['smoke-import.ts', 'smoke-runner.ts', 'smoke-response.ts', 'smoke-phase10.ts'];
+const smokeFiles = ['smoke-import.ts', 'smoke-runner.ts', 'smoke-response.ts', 'smoke-phase10.ts', 'smoke-scripts.ts'];
 
 // Compile each smoke test to CJS in a temp folder, then run it with node.
 fs.rmSync(tmpDir, { recursive: true, force: true });

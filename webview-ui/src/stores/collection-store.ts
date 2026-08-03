@@ -178,12 +178,21 @@ export const useCollectionStore = create<CollectionState>((set, get) => ({
   },
 
   sendCurrentRequest: async () => {
-    const { selectedRequest, environments } = get();
+    const { selectedRequest, environments, activeCollectionId, environmentsList, activeEnvironment } = get();
     if (!selectedRequest) return;
+    const activeEnv = environmentsList.find((e) => e.name === (activeEnvironment ?? undefined));
     const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     useResponseStore.getState().setLoading(requestId);
     try {
-      const result = await sendRequestAndWait(requestId, selectedRequest, environments);
+      const result = await sendRequestAndWait(
+        requestId,
+        selectedRequest,
+        environments,
+        {
+          collectionUid: activeCollectionId ?? undefined,
+          environmentUid: activeEnv?.uid
+        }
+      );
       useResponseStore.getState().setResult(requestId, result);
     } catch (err) {
       useResponseStore.getState().setError(requestId, err instanceof Error ? err.message : String(err));

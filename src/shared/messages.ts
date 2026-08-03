@@ -26,6 +26,9 @@ export interface SendRequestMsg {
   requestId: string;
   request: SerializedRequest;
   environment?: Record<string, string>;
+  /** Owning collection, used to persist env vars written by `rl.setVar`. */
+  collectionUid?: string;
+  environmentUid?: string;
 }
 
 export interface GetCollectionsMsg {
@@ -435,6 +438,8 @@ export interface TestSummary {
   passed: number;
   failed: number;
   results: Array<{ name: string; passed: boolean; error?: string }>;
+  /** Environment variables written by the script via `rl.setVar`. */
+  envVars?: Record<string, string>;
 }
 
 export interface TimelineEntry {
