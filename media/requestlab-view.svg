@@ -1,3 +1,9 @@
-<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path fill-rule="evenodd" clip-rule="evenodd" d="M9 3h6v4.5l5.1 7.7A1.8 1.8 0 0 1 18.7 18H5.3a1.8 1.8 0 0 1-1.4-2.8L9 7.5V3Zm2 2v4a1 1 0 0 1-.18.56L7.3 14h9.4l-3.5-4.44A1 1 0 0 1 13 9V5h-2Z" fill="currentColor"/>
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none">
+  <!-- Matraz de laboratorio -->
+  <path d="M9 1.5h6v1.8h-1v4.3l4.8 8.6c0.8 1.4-0.2 3.1-1.8 3.1H7c-1.6 0-2.6-1.7-1.8-3.1l4.8-8.6V3.3H9V1.5z"
+        stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+
+  <!-- Flecha bidireccional vertical -->
+  <path d="M12 10.5v8M12 10.5l-2 2.3M12 10.5l2 2.3M12 18.5l-2-2.3M12 18.5l2-2.3"
+        stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
