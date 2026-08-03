@@ -9,7 +9,7 @@ import * as messenger from '../messenger/client';
 
 function NodeIcon({ node }: { node: CollectionItem }) {
   if (node.type === 'folder') {
-    return <span className="mr-1 text-fg-muted">▸</span>;
+    return <span className="mr-1 text-[11px] leading-none">📁</span>;
   }
   return (
     <span className={`mr-1 text-[10px] font-mono font-semibold ${methodColor(node.request.method)}`}>
@@ -132,7 +132,9 @@ function TreeItem({
   selectedId,
   editing,
   openMenu,
-  startEdit
+  startEdit,
+  expanded,
+  toggleExpand
 }: {
   node: CollectionItem;
   collectionId: string;
@@ -141,10 +143,14 @@ function TreeItem({
   editing: EditingState | null;
   openMenu: (e: React.MouseEvent, target: Omit<MenuTarget, 'x' | 'y'>) => void;
   startEdit: (collectionId: string, nodeId: string) => void;
+  expanded: Set<string>;
+  toggleExpand: (uid: string) => void;
 }) {
   const selectNode = useCollectionStore((s) => s.selectNode);
   const isSelected = node.uid === selectedId;
   const isRequest = node.type === 'http-request' || node.type === 'graphql-request';
+  const isFolder = node.type === 'folder';
+  const isExpanded = expanded.has(node.uid);
   const isEditing = editing !== null && editing.collectionId === collectionId && editing.nodeId === node.uid;
 
   return (
@@ -153,7 +159,11 @@ function TreeItem({
         role="button"
         tabIndex={0}
         onClick={() => {
-          if (!isRequest || isEditing) return;
+          if (isEditing) return;
+          if (isFolder) {
+            toggleExpand(node.uid);
+            return;
+          }
           selectNode(collectionId, node.uid);
           messenger.openRequest(collectionId, node.uid);
         }}
@@ -178,10 +188,18 @@ function TreeItem({
           />
         ) : (
           <>
+            {isFolder && (
+              <span
+                className="mr-0.5 text-fg-muted text-[9px] w-3 inline-flex justify-center transition-transform"
+                style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+              >
+                ▶
+              </span>
+            )}
             <NodeIcon node={node} />
             <span className="truncate-fade text-[13px] flex-1">{node.name}</span>
             <div className="hidden group-hover:flex items-center gap-1">
-              {node.type === 'folder' && (
+              {isFolder && (
                 <button
                   type="button"
                   title="New request in this folder"
@@ -222,7 +240,7 @@ function TreeItem({
           </>
         )}
       </div>
-      {node.type === 'folder' && node.items.length > 0 && (
+      {isFolder && isExpanded && node.items.length > 0 && (
         <div>
           {node.items.map((child) => (
             <TreeItem
@@ -234,6 +252,8 @@ function TreeItem({
               editing={editing}
               openMenu={openMenu}
               startEdit={startEdit}
+              expanded={expanded}
+              toggleExpand={toggleExpand}
             />
           ))}
         </div>
@@ -263,6 +283,16 @@ export function CollectionTree() {
   const [editing, setEditing] = useState<EditingState | null>(null);
   const [showNewCollection, setShowNewCollection] = useState(false);
   const [showImportCollection, setShowImportCollection] = useState(false);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  const toggleExpand = (uid: string) => {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(uid)) next.delete(uid);
+      else next.add(uid);
+      return next;
+    });
+  };
 
   // When the host creates a folder (or any node) with startRename, focus an
   // inline rename input on it immediately.
@@ -320,70 +350,89 @@ export function CollectionTree() {
             No collections yet. Use the buttons above to create or import one.
           </div>
         ) : (
-          grouped.map((collection: RequestLabCollection) => (
-            <div key={collection.uid} className="mb-1">
-              <div
-                className="group flex items-center px-2 py-1 rounded-sm hover:bg-bg-hover"
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  openMenu(e, { kind: 'collection', collectionId: collection.uid });
-                }}
-              >
-                <span className="text-fg-muted mr-1">▤</span>
-                {editing && editing.collectionId === collection.uid && editing.nodeId === null ? (
-                  <RenameInput
-                    initial={collection.name}
-                    onCommit={commitCollectionEdit}
-                    onCancel={() => setEditing(null)}
-                  />
-                ) : (
-                  <span className="truncate-fade text-[13px] font-semibold text-fg flex-1">{collection.name}</span>
-                )}
-                <div className="hidden group-hover:flex items-center gap-0.5">
+          grouped.map((collection: RequestLabCollection) => {
+            const isExpanded = expanded.has(collection.uid);
+            return (
+              <div key={collection.uid} className="mb-1">
+                <div
+                  className="group flex items-center px-2 py-1 rounded-sm cursor-pointer hover:bg-bg-hover"
+                  onClick={() => toggleExpand(collection.uid)}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    openMenu(e, { kind: 'collection', collectionId: collection.uid });
+                  }}
+                >
+                  <span
+                    className="text-fg-muted mr-1 text-[9px] w-3 inline-flex justify-center transition-transform"
+                    style={{ transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)' }}
+                  >
+                    ▶
+                  </span>
+                  <span className="text-fg-muted mr-1">▤</span>
+                  {editing && editing.collectionId === collection.uid && editing.nodeId === null ? (
+                    <RenameInput
+                      initial={collection.name}
+                      onCommit={commitCollectionEdit}
+                      onCancel={() => setEditing(null)}
+                    />
+                  ) : (
+                    <span className="truncate-fade text-[13px] font-semibold text-fg flex-1">{collection.name}</span>
+                  )}
+                  <div className="hidden group-hover:flex items-center gap-0.5">
+                    <button
+                      type="button"
+                      title="New request"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        messenger.newRequest(collection.uid);
+                      }}
+                      className="px-1 text-fg-subtle hover:text-accent text-base leading-none"
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      title="Export to Postman"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        messenger.openExportDialog(collection.uid);
+                      }}
+                      className="px-1 text-fg-subtle hover:text-accent text-xs"
+                    >
+                      ↗
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    title="New request"
-                    onClick={() => messenger.newRequest(collection.uid)}
-                    className="px-1 text-fg-subtle hover:text-accent text-base leading-none"
+                    title="More actions"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                      openMenuAt(rect.left, rect.bottom + 4, { kind: 'collection', collectionId: collection.uid });
+                    }}
+                    className="px-1 text-fg-subtle hover:text-accent text-sm leading-none"
                   >
-                    +
-                  </button>
-                  <button
-                    type="button"
-                    title="Export to Postman"
-                    onClick={() => messenger.openExportDialog(collection.uid)}
-                    className="px-1 text-fg-subtle hover:text-accent text-xs"
-                  >
-                    ↗
+                    ⋯
                   </button>
                 </div>
-                <button
-                  type="button"
-                  title="More actions"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-                    openMenuAt(rect.left, rect.bottom + 4, { kind: 'collection', collectionId: collection.uid });
-                  }}
-                  className="px-1 text-fg-subtle hover:text-accent text-sm leading-none"
-                >
-                  ⋯
-                </button>
+                {isExpanded &&
+                  collection.items.map((node) => (
+                    <TreeItem
+                      key={node.uid}
+                      node={node}
+                      collectionId={collection.uid}
+                      depth={1}
+                      selectedId={selectedId}
+                      editing={editing}
+                      openMenu={openMenu}
+                      startEdit={startEdit}
+                      expanded={expanded}
+                      toggleExpand={toggleExpand}
+                    />
+                  ))}
               </div>
-              {collection.items.map((node) => (
-                <TreeItem
-                  key={node.uid}
-                  node={node}
-                  collectionId={collection.uid}
-                  depth={1}
-                  selectedId={selectedId}
-                  editing={editing}
-                  openMenu={openMenu}
-                  startEdit={startEdit}
-                />
-              ))}
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
