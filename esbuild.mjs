@@ -13,13 +13,6 @@ const options = {
   outfile: 'dist/extension.js',
   external: [
     'vscode',
-    // Native node modules
-    '@grpc/grpc-js',
-    '@grpc/proto-loader',
-    'google-protobuf',
-    'grpc-js-reflection-client',
-    'system-ca',
-    'socks-proxy-agent',
     // Native peer deps that should stay external
     'fsevents'
   ],

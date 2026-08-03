@@ -12,11 +12,12 @@ bruno/**
 .eslintrc.js
 .gitignore
 node_modules/**
-!node_modules/@grpc/**
 tsconfig.json
 esbuild.mjs
-README.md
+scripts/**
 **/*.map
+**/*.tsbuildinfo
+webview-ui/package-lock.json
 **/*.ts
 !dist/**/*.js
 .gitattributes
