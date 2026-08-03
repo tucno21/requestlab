@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import type { CollectionItem, RequestLabCollection } from '@shared/store/schema';
 import { useCollectionStore } from '../stores/collection-store';
 import { methodColor } from './common';
+import { NewCollectionModal } from './NewCollectionModal';
 import * as messenger from '../messenger/client';
 
 function NodeIcon({ node }: { node: CollectionItem }) {
@@ -258,6 +259,7 @@ export function CollectionTree() {
   const pendingRename = useCollectionStore((s) => s.pendingRename);
   const [menu, setMenu] = useState<MenuTarget | null>(null);
   const [editing, setEditing] = useState<EditingState | null>(null);
+  const [showNewCollection, setShowNewCollection] = useState(false);
 
   // When the host creates a folder (or any node) with startRename, focus an
   // inline rename input on it immediately.
@@ -297,7 +299,7 @@ export function CollectionTree() {
     <div className="flex flex-col h-full overflow-hidden relative">
       {/* Global toolbar */}
       <div className="flex items-center gap-1 px-2 py-2 border-b border-border bg-bg-secondary">
-        <ToolbarButton onClick={() => messenger.newCollection()} title="New collection">
+        <ToolbarButton onClick={() => setShowNewCollection(true)} title="New collection">
           <span className="text-accent">+</span> Collection
         </ToolbarButton>
         <ToolbarButton onClick={() => messenger.openImportDialog()} title="Import (Postman, OpenAPI, Insomnia)">
@@ -391,6 +393,8 @@ export function CollectionTree() {
           />,
           document.body
         )}
+
+      {showNewCollection && <NewCollectionModal onClose={() => setShowNewCollection(false)} />}
     </div>
   );
 }

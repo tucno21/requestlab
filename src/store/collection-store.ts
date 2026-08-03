@@ -27,6 +27,8 @@ import {
 export class CollectionStore {
   private collections = new Map<string, RequestLabCollection>();
   private filePaths = new Map<string, string>();
+  /** Collections saved to a user-chosen directory (outside the storage root). */
+  private customPaths = new Map<string, string>();
   private storageRoot: string;
   private loaded = false;
 
@@ -34,15 +36,18 @@ export class CollectionStore {
     this.storageRoot = this.resolveStorageRoot();
   }
 
-  /** Lazily loads all `.requestlab.json` files from the storage root. */
+  /** Lazily loads all `.requestlab.json` files from the storage root (plus any custom-path collections). */
   async load(): Promise<RequestLabCollection[]> {
     this.loaded = true;
     this.collections.clear();
     this.filePaths.clear();
+    this.customPaths.clear();
 
     await fs.mkdir(this.storageRoot, { recursive: true });
-    const entries = await this.readDirDeep(this.storageRoot);
-    for (const file of entries) {
+    const files = new Set<string>(await this.readDirDeep(this.storageRoot));
+    for (const f of await this.readCustomPaths()) files.add(f);
+
+    for (const file of files) {
       try {
         const raw = await fs.readFile(file, 'utf8');
         const parsed = JSON.parse(raw) as RequestLabCollection;
@@ -66,11 +71,17 @@ export class CollectionStore {
     return this.collections.get(id);
   }
 
-  async create(name: string): Promise<RequestLabCollection> {
+  async create(name: string, dirPath?: string): Promise<RequestLabCollection> {
     const collection = createEmptyCollection(name);
-    const file = path.join(this.storageRoot, `${slug(name)}.${cryptoRandom().slice(0, 6)}.requestlab.json`);
+    const dir = dirPath && dirPath.trim() ? dirPath.trim() : '';
+    const fileName = `${slug(name)}.${cryptoRandom().slice(0, 6)}.requestlab.json`;
+    const file = dir ? path.join(dir, fileName) : path.join(this.storageRoot, fileName);
     this.collections.set(collection.uid, collection);
     this.filePaths.set(collection.uid, file);
+    if (dir) {
+      this.customPaths.set(collection.uid, file);
+      await this.saveCustomPaths();
+    }
     await this.persist(collection.uid);
     return collection;
   }
@@ -172,10 +183,13 @@ export class CollectionStore {
   }
 
   /** Delete a collection (removes the persisted file too). */
-  async deleteCollection(collectionId: string): Promise<void> {    const file = this.filePaths.get(collectionId);
+  async deleteCollection(collectionId: string): Promise<void> {
+    const file = this.filePaths.get(collectionId);
     this.collections.delete(collectionId);
     this.filePaths.delete(collectionId);
+    const wasCustom = this.customPaths.delete(collectionId);
     if (file) await fs.rm(file, { force: true });
+    if (wasCustom) await this.saveCustomPaths();
   }
 
   /** Rename a collection in place (keeps its persisted file). */
@@ -245,6 +259,35 @@ export class CollectionStore {
       }
     }
     return out;
+  }
+
+  /* ----- custom-path manifest: collections saved to a user-chosen directory ----- */
+
+  private get customPathsManifest(): string {
+    return path.join(this.storageRoot, '.requestlab.paths.json');
+  }
+
+  /** Read the manifest and return the absolute files of custom-path collections. */
+  private async readCustomPaths(): Promise<string[]> {
+    try {
+      const raw = await fs.readFile(this.customPathsManifest, 'utf8');
+      const parsed = JSON.parse(raw) as Record<string, string>;
+      for (const [uid, file] of Object.entries(parsed)) this.customPaths.set(uid, file);
+      return Object.values(parsed).filter((f) => typeof f === 'string');
+    } catch {
+      return [];
+    }
+  }
+
+  private async saveCustomPaths(): Promise<void> {
+    if (!this.customPaths.size) {
+      await fs.rm(this.customPathsManifest, { force: true });
+      return;
+    }
+    const obj: Record<string, string> = {};
+    for (const [uid, file] of this.customPaths) obj[uid] = file;
+    await fs.mkdir(this.storageRoot, { recursive: true });
+    await fs.writeFile(this.customPathsManifest, JSON.stringify(obj, null, 2), 'utf8');
   }
 
   private normalize(c: RequestLabCollection): void {

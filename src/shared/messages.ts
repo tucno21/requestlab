@@ -156,6 +156,12 @@ export interface OpenExternalMsg {
 
 export interface UiNewCollectionMsg {
   type: 'ui:newCollection';
+  name?: string;
+  /** Optional directory for the collection file; empty/undefined = default storage root. */
+  dirPath?: string;
+}
+export interface UiPickFolderMsg {
+  type: 'ui:pickFolder';
 }
 export interface UiOpenRequestMsg {
   type: 'ui:openRequest';
@@ -226,6 +232,7 @@ export type WebviewToHostMessage =
   | GrpcInvokeMsg
   | OpenExternalMsg
   | UiNewCollectionMsg
+  | UiPickFolderMsg
   | UiOpenRequestMsg
   | UiDeleteNodeMsg
   | UiRenameNodeMsg
@@ -299,6 +306,11 @@ export interface ExportResultMsg {
   error: string | null;
 }
 
+export interface PickFolderResultMsg {
+  type: 'pickFolder:result';
+  path: string | null;
+}
+
 export interface EnvironmentsMsg {
   type: 'environments:list';
   collectionId: string;
@@ -348,6 +360,7 @@ export type HostToWebviewMessage =
   | LoadRequestMsg
   | ImportResultMsg
   | ExportResultMsg
+  | PickFolderResultMsg
   | EnvironmentsMsg
   | ThemeChangedMsg
   | WsMessageMsg

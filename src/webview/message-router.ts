@@ -3,7 +3,8 @@ import type { Webview } from 'vscode';
 import type {
   WebviewToHostMessage,
   HostToWebviewMessage,
-  SerializedRequest
+  SerializedRequest,
+  UiNewCollectionMsg
 } from '../shared/messages';
 import type { CollectionStore } from '../store/collection-store';
 import type { PanelManager } from './PanelManager';
@@ -168,7 +169,10 @@ export class MessageRouter {
         return;
 
       case 'ui:newCollection':
-        return this.handleNewCollection();
+        return this.handleNewCollection(message);
+
+      case 'ui:pickFolder':
+        return this.handlePickFolder();
 
       case 'ui:openRequest':
         return this.handleOpenRequest(message.collectionId, message.nodeId);
@@ -307,12 +311,23 @@ export class MessageRouter {
   /* -------------------------- native dialog actions -------------------------- */
 
   /** Creates a collection immediately, no name prompt (Thunder Client style). */
-  private async handleNewCollection(): Promise<void> {
+  private async handleNewCollection(message: UiNewCollectionMsg): Promise<void> {
     const existing = this.store.list();
-    const name = this.nextAvailableName('New Collection', existing.map((c) => c.name));
-    const collection = await this.store.create(name);
+    const name = message.name?.trim() || this.nextAvailableName('New Collection', existing.map((c) => c.name));
+    const collection = await this.store.create(name, message.dirPath?.trim());
     void this.store.save(collection);
     await this.pushCollections();
+  }
+
+  /** Shows a native folder picker; the sidebar fills the collection path input. */
+  private async handlePickFolder(): Promise<void> {
+    const uris = await vscode.window.showOpenDialog({
+      canSelectFiles: false,
+      canSelectFolders: true,
+      canSelectMany: false,
+      openLabel: 'Select folder'
+    });
+    this.postSidebar({ type: 'pickFolder:result', path: uris?.[0]?.fsPath ?? null });
   }
 
   /** Creates a request immediately (no name prompt) and opens it in the panel. */

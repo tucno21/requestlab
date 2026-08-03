@@ -101,8 +101,13 @@ export function requestCollections(): void {
 
 /* ---- UI action buttons (host shows native dialogs) ---- */
 
-export function newCollection(): void {
-  send({ type: 'ui:newCollection' });
+export function newCollection(name?: string, dirPath?: string): void {
+  send({ type: 'ui:newCollection', name, dirPath });
+}
+
+/** Ask the host to open a folder picker; result arrives via `pickFolder:result`. */
+export function pickFolder(): void {
+  send({ type: 'ui:pickFolder' });
 }
 
 export function newRequest(collectionId: string, parentId?: string | null): void {
