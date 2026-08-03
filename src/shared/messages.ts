@@ -194,6 +194,10 @@ export interface UiDeleteCollectionMsg {
   type: 'ui:deleteCollection';
   collectionId: string;
 }
+export interface UiHideCollectionMsg {
+  type: 'ui:hideCollection';
+  collectionId: string;
+}
 export interface UiRenameCollectionMsg {
   type: 'ui:renameCollection';
   collectionId: string;
@@ -244,6 +248,7 @@ export type WebviewToHostMessage =
   | UiNewRequestMsg
   | UiNewFolderMsg
   | UiDeleteCollectionMsg
+  | UiHideCollectionMsg
   | UiRenameCollectionMsg
   | UiImportDialogMsg
   | UiPickFileMsg

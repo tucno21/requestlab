@@ -62,6 +62,7 @@ function ContextMenu({ target, onRename, onClose }: { target: MenuTarget; onRena
     items.push({ label: 'New Folder', run: () => messenger.newFolder(target.collectionId) });
     items.push({ label: 'Rename', run: () => onRename() });
     items.push({ label: 'Export to Postman', run: () => messenger.openExportDialog(target.collectionId) });
+    items.push({ label: 'Close (keep file)', run: () => messenger.hideCollection(target.collectionId) });
     items.push({ label: 'Delete Collection', danger: true, run: () => messenger.deleteCollection(target.collectionId) });
   }
 

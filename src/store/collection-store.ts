@@ -29,6 +29,8 @@ export class CollectionStore {
   private filePaths = new Map<string, string>();
   /** Collections saved to a user-chosen directory (outside the storage root). */
   private customPaths = new Map<string, string>();
+  /** Absolute paths of collection files that are hidden (unloaded but kept on disk). */
+  private hiddenPaths = new Set<string>();
   private storageRoot: string;
   private loaded = false;
 
@@ -42,12 +44,15 @@ export class CollectionStore {
     this.collections.clear();
     this.filePaths.clear();
     this.customPaths.clear();
+    this.hiddenPaths.clear();
+    await this.readHiddenPaths();
 
     await fs.mkdir(this.storageRoot, { recursive: true });
     const files = new Set<string>(await this.readDirDeep(this.storageRoot));
     for (const f of await this.readCustomPaths()) files.add(f);
 
     for (const file of files) {
+      if (this.hiddenPaths.has(file)) continue;
       try {
         const raw = await fs.readFile(file, 'utf8');
         const parsed = JSON.parse(raw) as RequestLabCollection;
@@ -192,6 +197,22 @@ export class CollectionStore {
     if (wasCustom) await this.saveCustomPaths();
   }
 
+  /**
+   * Hide a collection: unloads it from the sidebar but KEEPS the file on disk.
+   * The file path is remembered so it is not listed again on reload. The user
+   * must import the file again to bring the collection back.
+   */
+  async hideCollection(collectionId: string): Promise<void> {
+    const file = this.filePaths.get(collectionId);
+    this.collections.delete(collectionId);
+    this.filePaths.delete(collectionId);
+    this.customPaths.delete(collectionId);
+    if (file) {
+      this.hiddenPaths.add(file);
+      await this.saveHiddenPaths();
+    }
+  }
+
   /** Rename a collection in place (keeps its persisted file). */
   async renameCollection(collectionId: string, name: string): Promise<void> {
     const collection = this.collections.get(collectionId);
@@ -294,6 +315,33 @@ export class CollectionStore {
     for (const [uid, file] of this.customPaths) obj[uid] = file;
     await fs.mkdir(this.storageRoot, { recursive: true });
     await fs.writeFile(this.customPathsManifest, JSON.stringify(obj, null, 2), 'utf8');
+  }
+
+  /* ----- hidden manifest: collections unloaded but kept on disk ----- */
+
+  private get hiddenPathsManifest(): string {
+    return path.join(this.storageRoot, '.requestlab.hidden.json');
+  }
+
+  private async readHiddenPaths(): Promise<void> {
+    try {
+      const raw = await fs.readFile(this.hiddenPathsManifest, 'utf8');
+      const parsed = JSON.parse(raw) as string[];
+      if (Array.isArray(parsed)) {
+        for (const f of parsed) if (typeof f === 'string') this.hiddenPaths.add(f);
+      }
+    } catch {
+      /* no manifest yet */
+    }
+  }
+
+  private async saveHiddenPaths(): Promise<void> {
+    if (!this.hiddenPaths.size) {
+      await fs.rm(this.hiddenPathsManifest, { force: true });
+      return;
+    }
+    await fs.mkdir(this.storageRoot, { recursive: true });
+    await fs.writeFile(this.hiddenPathsManifest, JSON.stringify(Array.from(this.hiddenPaths), null, 2), 'utf8');
   }
 
   private normalize(c: RequestLabCollection): void {

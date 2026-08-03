@@ -192,6 +192,9 @@ export class MessageRouter {
       case 'ui:deleteCollection':
         return this.handleDeleteCollection(message.collectionId);
 
+      case 'ui:hideCollection':
+        return this.handleHideCollection(message.collectionId);
+
       case 'ui:renameCollection':
         return this.handleRenameCollection(message.collectionId);
 
@@ -392,6 +395,17 @@ export class MessageRouter {
     if (answer !== 'Delete') return;
     await this.store.deleteCollection(collectionId);
     await this.pushCollections();
+  }
+
+  /** Unloads a collection from the sidebar, keeping its file on disk. */
+  private async handleHideCollection(collectionId: string): Promise<void> {
+    const collection = this.store.get(collectionId);
+    if (!collection) return;
+    await this.store.hideCollection(collectionId);
+    await this.pushCollections();
+    vscode.window.showInformationMessage(
+      `RequestLab: "${collection.name}" is hidden. Import its file again to restore it.`
+    );
   }
 
   private async handleRenameCollection(collectionId: string): Promise<void> {

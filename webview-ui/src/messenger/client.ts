@@ -131,6 +131,11 @@ export function deleteCollection(collectionId: string): void {
   send({ type: 'ui:deleteCollection', collectionId });
 }
 
+/** Unload a collection from the sidebar without deleting its file on disk. */
+export function hideCollection(collectionId: string): void {
+  send({ type: 'ui:hideCollection', collectionId });
+}
+
 /** Inline rename (persisted immediately, no native dialog). */
 export function renameNodeInline(collectionId: string, nodeId: string, name: string): void {
   send({ type: 'updateNode', collectionId, nodeId, patch: { name } });
