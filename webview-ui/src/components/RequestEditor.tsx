@@ -22,9 +22,10 @@ const TABS: Array<{ id: Tab; label: string }> = [
 
 const BODY_MODES: Array<{ id: RequestBody['mode']; label: string }> = [
   { id: 'json', label: 'JSON' },
+  { id: 'form', label: 'Form' },
   { id: 'text', label: 'Text' },
   { id: 'xml', label: 'XML' },
-  { id: 'form', label: 'Form' },
+  { id: 'graphql', label: 'GraphQL' },
   { id: 'raw', label: 'Raw' }
 ];
 
@@ -85,8 +86,19 @@ function KeyValueEditor({
   );
 }
 
-function BodyEditor({ body, onChange }: { body: RequestBody; onChange: (b: RequestBody) => void }) {
-  const setMode = (mode: RequestBody['mode']) => onChange({ ...body, mode });
+function BodyEditor({
+  body,
+  onChange,
+  onSetMode
+}: {
+  body: RequestBody;
+  onChange: (b: RequestBody) => void;
+  onSetMode?: (m: RequestBody['mode']) => void;
+}) {
+  const setMode = (mode: RequestBody['mode']) => {
+    onChange({ ...body, mode });
+    onSetMode?.(mode);
+  };
   const mode = body?.mode ?? 'none';
 
   return (
@@ -109,6 +121,29 @@ function BodyEditor({ body, onChange }: { body: RequestBody; onChange: (b: Reque
       </div>
 
       {mode === 'none' && <p className="text-xs text-fg-muted">No body.</p>}
+
+      {mode === 'graphql' && (
+        <div className="space-y-3">
+          <div>
+            <div className="text-[11px] text-fg-muted mb-1">Query</div>
+            <MonacoEditor
+              language="graphql"
+              height={220}
+              value={body.graphql?.query ?? ''}
+              onChange={(v) => onChange({ ...body, mode: 'graphql', graphql: { query: v, variables: body.graphql?.variables ?? '' } })}
+            />
+          </div>
+          <div>
+            <div className="text-[11px] text-fg-muted mb-1">Variables (JSON)</div>
+            <MonacoEditor
+              language="json"
+              height={140}
+              value={body.graphql?.variables ?? ''}
+              onChange={(v) => onChange({ ...body, mode: 'graphql', graphql: { query: body.graphql?.query ?? '', variables: v } })}
+            />
+          </div>
+        </div>
+      )}
 
       {mode === 'form' && (
         <FormEditor
@@ -566,7 +601,15 @@ export function RequestEditor({
           </div>
         )}
 
-        {tab === 'body' && <BodyEditor body={draft.body} onChange={(b) => update({ body: b })} />}
+        {tab === 'body' && (
+          <BodyEditor
+            body={draft.body}
+            onChange={(b) => update({ body: b })}
+            onSetMode={(m) => {
+              if (m === 'graphql' && draft.method !== 'POST') update({ method: 'POST' });
+            }}
+          />
+        )}
 
         {tab === 'auth' && <AuthEditor request={draft} onChange={update} />}
 
