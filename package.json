@@ -1,7 +1,7 @@
 {
   "name": "requestlab",
   "displayName": "RequestLab",
-  "description": "Explore and test APIs from VSCode - like Postman and Thunder Client",
+  "description": "Test and debug APIs directly in VS Code. An all-in-one HTTP, GraphQL, WebSocket and gRPC client — like Postman, inside your editor.",
   "version": "0.0.1",
   "publisher": "requestlab",
   "license": "MIT",
@@ -9,17 +9,25 @@
     "vscode": "^1.85.0"
   },
   "categories": [
-    "Other",
     "Testing",
-    "Snippets"
+    "Other"
   ],
   "keywords": [
     "api",
     "rest",
     "http",
     "postman",
+    "thunder client",
+    "insomnia",
+    "graphql",
+    "grpc",
+    "websocket",
+    "request",
     "client",
-    "testing"
+    "api client",
+    "rest client",
+    "testing",
+    "debug"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
